@@ -105,6 +105,8 @@ h1,h2,h3,.ti,.btn{font-family:'Titan One',system-ui,sans-serif;font-weight:400;l
 .qh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .qh h2{margin:0;font-size:28px;color:var(--blue)}
 .qh span{font-weight:900;color:#a0730b}
+#qText.eq{font-size:30px;font-family:'Titan One',sans-serif;font-weight:400;text-align:center;margin:18px 0 20px}
+#qText .eql{font:800 18px Nunito,sans-serif;color:#56607a;margin-bottom:4px}
 #qText{font-size:20px;font-weight:800;margin:12px 0 14px;line-height:1.45}
 #qOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .opt{font:800 18px/1.25 Nunito,sans-serif;color:#fff;border:0;border-radius:14px;padding:14px 10px;min-height:72px;cursor:pointer;text-shadow:0 1px 0 rgba(0,0,0,.3)}
@@ -263,7 +265,33 @@ const SUP='Round up: add 1 to the quotient',SDN='Drop the remainder: use only th
 let recentQ=[];
 function numOpts(ans,cands){const s=new Set([ans]);for(const c of shuffle(cands.slice()))if(c>=0&&s.size<4)s.add(c);let d=1;while(s.size<4){s.add(ans+d);if(s.size<4&&ans-d>=0)s.add(ans-d);d++}return shuffle([...s]).map(String)}
 function txtOpts(ok,wrong){return shuffle([ok,...shuffle([...new Set(wrong)].filter(w=>w!==ok)).slice(0,3)])}
+// plain equations, no story: about 30% of all problems
+function eqQ(){
+ for(let tries=0;tries<20;tries++){
+  const k=ri(3,9),q=Math.random()<.25?ri(13,60):ri(3,12),r=ri(1,k-1),n=q*k+r,eq=`${n} ÷ ${k} = ${q} r${r}`;
+  const kind=pick(['full','full','quo','rem','missn','missk','mult']);let text,opts,ans,exp;
+  switch(kind){
+   case 'full':ans=`${q} r${r}`;text=`Solve: ${n} ÷ ${k} = ?`;
+    opts=txtOpts(ans,[`${q+1} r${r}`,`${q} r${k-r}`,`${q-1} r${r+k}`,`${r} r${q}`,`${q} r${r+1}`]);
+    exp=`${k} × ${q} = ${q*k}, and ${n} − ${q*k} = ${r}. So ${eq}.`;break;
+   case 'quo':ans=String(q);text=`Find the missing number: ${n} ÷ ${k} = ? r${r}`;opts=numOpts(q,[q+1,q-1,r,k]);
+    exp=`${k} × ${q} = ${q*k}, and ${q*k} + ${r} = ${n}. So ${eq}.`;break;
+   case 'rem':ans=String(r);text=`Find the missing number: ${n} ÷ ${k} = ${q} r?`;opts=numOpts(r,[k-r,r+1,k,0]);
+    exp=`${k} × ${q} = ${q*k}, and ${n} − ${q*k} = ${r}. So the remainder is ${r}.`;break;
+   case 'missn':ans=String(n);text=`Find the missing number: ? ÷ ${k} = ${q} r${r}`;opts=numOpts(n,[q*k,n+k,q*k-r,n-k]);
+    exp=`Multiply, then add the remainder: ${k} × ${q} = ${q*k}, and ${q*k} + ${r} = ${n}.`;break;
+   case 'missk':ans=String(k);text=`Find the missing number: ${n} ÷ ? = ${q} r${r}`;opts=numOpts(k,[k+1,k-1,r,k+2]);
+    exp=`Take away the remainder: ${n} − ${r} = ${n-r}. Then ${n-r} ÷ ${q} = ${k}. Check: ${k} × ${q} + ${r} = ${n}.`;break;
+   case 'mult':ans=String(n);text=`Solve: ${k} × ${q} + ${r} = ?`;opts=numOpts(n,[q*k,n+k,q*k-r,n+1]);
+    exp=`${k} × ${q} = ${q*k}, and ${q*k} + ${r} = ${n}. This is how you check ${eq}.`;break;
+  }
+  const key='e'+kind+n+k;if(recentQ.includes(key)&&tries<19)continue;
+  recentQ.push(key);if(recentQ.length>10)recentQ.shift();
+  return{text,opts,ans,exp,eq:true};
+ }
+}
 function genQ(){
+ if(Math.random()<.3)return eqQ();
  for(let tries=0;tries<20;tries++){
   let c,n,k;
   if(Math.random()<.3){c=pick(ORIG);[n,k]=c.orig}
@@ -603,7 +631,8 @@ let qCb=null,qCur=null,qDone=false,qCount=0,retryQ=[];
 function ask(title,sub,cb){
  qCount++;let again=false;
  if(retryQ.length&&retryQ[0].due<=qCount){qCur=retryQ.shift().q;qCur.opts=shuffle(qCur.opts.slice());again=true}else qCur=genQ();
- qCb=cb;qDone=false;$('qTitle').textContent=title;$('qSub').textContent=(again?'Try this one again · ':'')+sub+(G.streak>1?` · Streak ${G.streak}`:'');$('qText').textContent=qCur.text;
+ qCb=cb;qDone=false;$('qTitle').textContent=title;$('qSub').textContent=(again?'Try this one again · ':'')+sub+(G.streak>1?` · Streak ${G.streak}`:'');const qt=$('qText');qt.classList.toggle('eq',!!qCur.eq);qt.textContent='';
+ if(qCur.eq){const i=qCur.text.indexOf(': '),l=document.createElement('div'),m=document.createElement('div');l.className='eql';l.textContent=qCur.text.slice(0,i+1);m.textContent=qCur.text.slice(i+2);qt.append(l,m)}else qt.textContent=qCur.text;
  const box=$('qOpts');box.innerHTML='';qCur.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>answer(i);box.appendChild(b)});
  hide('qFb');show('quiz');box.firstChild.focus({preventScroll:true});
 }
