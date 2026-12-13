@@ -18,7 +18,7 @@ Learning games for kids, each one a self-contained web page. Built for tablets: 
 
 ```
 index.html            the Game Shelf home page (cards for every game)
-thumbs/<game>.webp    title-screen thumbnail for each card
+icons/<game>.svg      icon shown beside each game's Play button
 <game>/index.html     one folder per game, served at /<game>/
 <game>/art, video     a game's own pictures and clips, where it has them
 .nojekyll             serve files as-is (no Jekyll build)
@@ -29,11 +29,11 @@ tools/check.py        safety and structure check
 ## Adding a game
 
 1. Make a folder named after the game in lowercase-with-dashes, e.g. `times-table-tower/`, and put the game in it as `index.html` along with any files it loads by relative path.
-2. Add a 640×400 title-screen image as `thumbs/<folder>.webp`.
+2. Add a square icon as `icons/<folder>.svg` (64×64 viewBox, rounded coloured tile).
 3. Add one line to the `GAMES` list in the root `index.html` and a row to the table above.
 4. Give the game its own `localStorage` key (all games share one website, so two games using the same key would overwrite each other's saves).
 
-5. Run `python3 tools/check.py` and fix anything it finds: it checks for keys, personal info, photo metadata, shared save keys and missing thumbnails. For private words to watch for (family names, your town), list them in a `.private-words` file; it is git-ignored and never committed.
+5. Run `python3 tools/check.py` and fix anything it finds: it checks for keys, personal info, photo metadata, shared save keys and missing icons. For private words to watch for (family names, your town), list them in a `.private-words` file; it is git-ignored and never committed.
 
 Full rules for building games, including for Claude, are in [CLAUDE.md](CLAUDE.md).
 

@@ -11,7 +11,7 @@ Checks
      (one per line: family names, your address, school names...).
      That file is never committed, so the words stay private.
   3. No hidden photo metadata (EXIF, GPS) in images.
-  4. Every game folder has index.html and a thumbs/<game>.webp, and is listed
+  4. Every game folder has index.html and an icons/<game>.svg, and is listed
      in the home page's GAMES list.
   5. No two games share a localStorage key (they share one website).
   6. Pages only load from allowed outside hosts (fonts).
@@ -104,14 +104,14 @@ except ImportError:
 home = open("index.html", encoding="utf8").read()
 listed = set(re.findall(r"^\s*\['([a-z0-9-]+)','", home, re.M))
 keys = {}
-for d in sorted(p for p in os.listdir(".") if os.path.isdir(p) and p not in SKIP_DIRS | {"thumbs", "tools", ".github"} and not p.startswith(".")):
+for d in sorted(p for p in os.listdir(".") if os.path.isdir(p) and p not in SKIP_DIRS | {"icons", "tools", ".github"} and not p.startswith(".")):
     if not os.path.exists(f"{d}/index.html"):
         bad(d, "game folder has no index.html")
         continue
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", d):
         bad(d, "folder name must be lowercase-with-dashes")
-    if not os.path.exists(f"thumbs/{d}.webp"):
-        bad(d, f"missing thumbs/{d}.webp")
+    if not os.path.exists(f"icons/{d}.svg"):
+        bad(d, f"missing icons/{d}.svg")
     if d not in listed:
         bad(d, "not listed in the GAMES list in the home page index.html")
     s = open(f"{d}/index.html", encoding="utf8", errors="replace").read()

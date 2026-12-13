@@ -32,8 +32,8 @@ Follow every rule below when adding or changing a game.
 ## 2. Repo layout
 
 ```
-index.html               home page; every game is one line in its GAMES list
-thumbs/<game>.webp       640x400 title-screen thumbnail for the home page card
+index.html               home page: icon, description and Play button per game (GAMES list)
+icons/<game>.svg         square icon shown on the home page beside the Play button
 <game>/index.html        the game, self-contained (one folder per game)
 <game>/art, video, ...   the game's own assets, loaded by relative path
 tools/check.py           safety and structure check, run before every commit
@@ -52,8 +52,9 @@ tools/check.py           safety and structure check, run before every commit
 2. **Saving:** use your own localStorage key named after the folder, e.g.
    `'<game>-save'`. All games share one website, so a shared key would let one
    game erase another's progress. Wrap every storage call in try/catch.
-3. Take a title-screen screenshot at 1280x800, shrink to 640x400 and save as
-   `thumbs/<game>.webp`.
+3. Draw a simple square icon as `icons/<game>.svg`: `viewBox="0 0 64 64"`, a
+   rounded coloured tile (`rx="16"`) with one bold, recognisable shape from the
+   game. Plain shapes only: no text longer than 3 characters, no outside images.
 4. Add one line to `GAMES` in the root `index.html`:
    `['<game>','Title','One or two plain sentences.',[['math','Skill'],['','Grade 2']]]`.
    Tag kinds: `math`, `reading`, `play`, or `''` for a plain grey tag.
