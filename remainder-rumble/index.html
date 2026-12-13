@@ -84,12 +84,13 @@ h1,h2,h3,.ti,.btn{font-family:'Titan One',system-ui,sans-serif;font-weight:400;l
     <div class="tok"><span>Tokens: <b id="tokN">0</b></span><span>Best time: <b id="bestN">0:00</b></span></div>
     <div id="heroes"></div>
     <div id="perk"></div>
-    <button class="btn y" id="playB">Play</button>
+    <div class="btns"><button class="btn y" id="playB">Play</button><button class="btn g" id="progB">Progress report</button></div>
     <div class="how">
       <h3>How to play</h3>
       <ul>
         <li>Move with WASD, the arrow keys, or drag anywhere on the screen. Your hero attacks on its own.</li>
         <li>Collect gems to level up. Every level up asks a remainder question.</li>
+        <li>Stuck? Tap Hint for a step to try, or Read to me to hear the question. After a miss, the game shows a picture of the groups.</li>
         <li>Get it right to choose an upgrade card. Answer streaks raise your odds of better rarities.</li>
         <li>Glowing mystery boxes pop up on the map. Touch one and answer its question to open it: frost clouds, frenzy, super stars, confetti poppers and more. Miss it, and the box waits for you to try again.</li>
         <li>New monsters show up and get stronger over time. A boss arrives every 80 seconds and drops a treasure chest.</li>
@@ -117,11 +118,32 @@ h1,h2,h3,.ti,.btn{font-family:'Titan One',system-ui,sans-serif;font-weight:400;l
 #qFb.ok{background:#dcfce7;color:#14532d}#qFb.bad{background:#fee2e2;color:#7f1d1d}
 #qFb h3{margin:0 0 4px;font-size:22px}
 #qFb .btn{margin-top:10px;width:100%}
+.qtools{display:flex;gap:8px;margin:-4px 0 12px;flex-wrap:wrap}
+.tb{display:inline-flex;align-items:center;gap:6px;font:800 17px Nunito,sans-serif;color:#1e3a8a;background:#e3f0ff;border:0;border-radius:12px;padding:8px 16px;min-height:56px;cursor:pointer;box-shadow:0 3px 0 #b7d3f5}
+.tb:disabled{opacity:.45}
+#qHint{background:#fff8dc;border:2px dashed #e0a800;border-radius:14px;padding:10px 14px;margin:-2px 0 12px;font-weight:800;color:#5b4300;font-size:18px}
+#qHint div+div{margin-top:3px}
+.model{margin-top:10px;background:#fff;border-radius:12px;padding:10px;color:var(--ink)}
+.grps{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.grp{display:grid;gap:3px;padding:5px;border:2px solid #1e88ff;border-radius:8px;background:#eef6ff}
+.grp i{width:11px;height:11px;border-radius:50%;background:#1e88ff;display:block}
+.grp.left{border:2px dashed #e0a800;background:#fff8dc}.grp.left i{background:#ffb21e}.grp.left i.e{background:transparent;box-shadow:inset 0 0 0 2px #ffb21e}
+.mchip{font-weight:900;color:#1e88ff;font-size:16px}
+.mcap{font-weight:800;margin-top:8px;font-size:18px;text-align:center;color:#1d1b33}
+.tb.pic{margin-top:10px}
+.rep{text-align:left;background:#f1f4fa;border-radius:14px;padding:12px 14px;margin:0 0 16px;color:#3b4258;font-weight:800}
+.rep h3{margin:0 0 4px;font-size:20px;color:var(--ink)}
+.rep .note{font-size:15px;font-weight:700;color:#56607a;margin-bottom:8px}
+.sk{margin:8px 0}.sk .row{display:flex;justify-content:space-between;gap:10px;font-size:16px}.sk .row span:last-child{white-space:nowrap}
+.sk .bar2{height:12px;background:#dde3ee;border-radius:6px;overflow:hidden;margin-top:3px}.sk .bar2 i{display:block;height:100%;border-radius:6px}
+.miss{margin:6px 0 0;padding-left:18px;font-size:16px}.miss li{margin:4px 0}.miss b{color:#15803d}
 </style>
 <div id="quiz" class="ov hide">
   <div class="panel">
     <div class="qh"><h2 id="qTitle">Level up!</h2><span id="qSub"></span></div>
     <div id="qText"></div>
+    <div class="qtools"><button class="tb" id="hintB">Hint</button><button class="tb" id="readB"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Read to me</button></div>
+    <div id="qHint" class="hide"></div>
     <div id="qOpts"></div>
     <div id="qFb" class="hide"></div>
   </div>
@@ -168,10 +190,18 @@ h1,h2,h3,.ti,.btn{font-family:'Titan One',system-ui,sans-serif;font-weight:400;l
     <div class="btns"><button class="btn y" id="resumeB">Resume</button><button class="btn g" id="quitB">Quit</button></div>
   </div>
 </div>
+<div id="prog" class="ov hide">
+  <div class="panel" style="max-width:520px;text-align:center">
+    <h2 style="margin:0 0 10px;font-size:30px;color:var(--blue)">Progress report</h2>
+    <div class="rep" id="pRep"></div>
+    <button class="btn" id="progX">Close</button>
+  </div>
+</div>
 <div id="over" class="ov hide">
   <div class="panel">
     <h2 id="oTitle">Out of hearts!</h2>
     <div class="big" id="oStats"></div>
+    <div class="rep" id="oRep"></div>
     <div class="btns"><button class="btn y" id="againB">Play again</button><button class="btn g" id="menuB">Menu</button></div>
   </div>
 </div>
@@ -265,11 +295,32 @@ const SUP='Round up: add 1 to the quotient',SDN='Drop the remainder: use only th
 let recentQ=[];
 function numOpts(ans,cands){const s=new Set([ans]);for(const c of shuffle(cands.slice()))if(c>=0&&s.size<4)s.add(c);let d=1;while(s.size<4){s.add(ans+d);if(s.size<4&&ans-d>=0)s.add(ans-d);d++}return shuffle([...s]).map(String)}
 function txtOpts(ok,wrong){return shuffle([ok,...shuffle([...new Set(wrong)].filter(w=>w!==ok)).slice(0,3)])}
+/* skills (Common Core 4.OA.3 interpret remainders, 4.NBT.6 divide with remainders) */
+const SKN={calc:'Divide with remainders',inv:'Check with multiplication and find missing numbers',rules:'Remainder rules',interp:'Decide what to do with the remainder',mean:'Explain the quotient and remainder'};
+const SKILL={div:'calc',quo:'calc',rem:'calc',model:'calc',check:'inv',dividend:'inv',maxrem:'rules',badrem:'rules',main:'interp',strat:'interp',how:'interp',full:'interp',left:'interp',more:'interp',cost:'interp',each:'interp',rmean:'mean',qmean:'mean'};
+const EQSK={full:'calc',quo:'calc',rem:'calc',missn:'inv',missk:'inv',mult:'inv'};
+let SK=store.get('skills',{});
+// skills a player misses more often come up more often
+function skillW(s){const v=SK[s]||{r:0,w:0};return .6+2.4*(v.w+1)/(v.r+v.w+2)}
+function pickW(list,map){const ws=list.map(k=>skillW(map[k]));let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){if((r-=ws[i])<0)return list[i]}return list[list.length-1]}
+// numbers grow with the player's level: 0 at level 1, 1 by level 11
+function diff(){const l=(typeof G==='object'&&G&&G.level)||1;return Math.min(1,(l-1)/10)}
+function ladder(n,k,q){return[`How many groups of ${k} fit in ${n}?`,...[q-1,q,q+1].filter(x=>x>0).map(x=>`${k} × ${x} = ${k*x}`),`Pick the biggest one that is not more than ${n}. What is left over?`]}
+function hintFor(kind,sk,n,k,q,r,c,ty){
+ const lead=c&&ty!=='eq'?(ty==='up'?`Think: what happens to the leftover ${c.items}? Can they be left behind?`:ty==='down'?`Think: can the leftover ${c.items} make a whole ${c.one}?`:`Think: does the question ask about the share, or about what is left over?`):'';
+ switch(sk){
+  case 'rules':return['A remainder must be smaller than the number you divide by.','If the leftovers could make another group, make it!'];
+  case 'mean':return['The quotient counts the full groups.','The remainder counts what is left over.'];
+  case 'inv':if(kind==='missk')return[`First take away the remainder: ${n} − ${r} = ?`,`Then think: what number times ${q} makes that?`];return['Multiply the divisor by the quotient.','Then add the remainder.'];
+  case 'interp':if(['how','strat'].includes(kind))return[lead,'Round up, drop the remainder, or use the remainder?'];return[lead,...ladder(n,k,q)].filter(Boolean);
+  default:return ladder(n,k,q);
+ }
+}
 // plain equations, no story: about 30% of all problems
 function eqQ(){
  for(let tries=0;tries<20;tries++){
-  const k=ri(3,9),q=Math.random()<.25?ri(13,60):ri(3,12),r=ri(1,k-1),n=q*k+r,eq=`${n} ÷ ${k} = ${q} r${r}`;
-  const kind=pick(['full','full','quo','rem','missn','missk','mult']);let text,opts,ans,exp;
+  const d=diff(),k=ri(3,5+Math.round(4*d)),q=Math.random()<.3*d?ri(13,60):ri(3,8+Math.round(4*d)),r=ri(1,k-1),n=q*k+r,eq=`${n} ÷ ${k} = ${q} r${r}`;
+  const kind=pickW(['full','full','quo','rem','missn','missk','mult'],EQSK);let text,opts,ans,exp;
   switch(kind){
    case 'full':ans=`${q} r${r}`;text=`Solve: ${n} ÷ ${k} = ?`;
     opts=txtOpts(ans,[`${q+1} r${r}`,`${q} r${k-r}`,`${q-1} r${r+k}`,`${r} r${q}`,`${q} r${r+1}`]);
@@ -287,7 +338,7 @@ function eqQ(){
   }
   const key='e'+kind+n+k;if(recentQ.includes(key)&&tries<19)continue;
   recentQ.push(key);if(recentQ.length>10)recentQ.shift();
-  return{text,opts,ans,exp,eq:true};
+  return{text,opts,ans,exp,eq:true,kind,skill:EQSK[kind],m:{n,k,q,r,ty:'eq'},hint:hintFor(kind,EQSK[kind],n,k,q,r,null,'eq')};
  }
 }
 function genQ(){
@@ -295,14 +346,14 @@ function genQ(){
  for(let tries=0;tries<20;tries++){
   let c,n,k;
   if(Math.random()<.3){c=pick(ORIG);[n,k]=c.orig}
-  else{c=pick(CTX);k=c.k||ri(3,9);n=ri(3,12)*k+ri(2,k-1)}
+  else{const d=diff();c=pick(CTX);k=c.k||ri(3,5+Math.round(4*d));n=ri(3,8+Math.round(4*d))*k+ri(2,k-1)}
   const q=Math.floor(n/k),r=n%k,eq=`${n} ÷ ${k} = ${q} r${r}.`,eqs=`${n} ÷ ${k} = ${q} r${r}`;
   const ty=c.type,up=ty==='up',rm=ty==='rem',base=c.set(n,k);
   const kinds=['main','main','main','div','quo','rem','rmean','qmean','how','check','dividend','strat','strat','badrem','model','maxrem'];
   if(up)kinds.push('full','more','cost','left','main');
   if(ty==='down')kinds.push('left');
   if(rm)kinds.push('each','each');
-  const kind=pick(kinds);let text,opts,ans,exp;
+  const kind=pickW(kinds,SKILL);let text,opts,ans,exp;
   const mainAns=up?q+1:rm?r:q;
   switch(kind){
    case 'main':ans=String(mainAns);text=`${base} ${c.main}`;opts=numOpts(mainAns,[q,q+1,r,q+r,k,q-1]);
@@ -322,11 +373,11 @@ function genQ(){
     opts=numOpts(v,[q*pr,(q+2)*pr,(q+r)*pr,v+pr*2]).map(x=>'$'+x);exp=`${eq} They need ${q} + 1 = ${q+1} ${c.group}. ${q+1} × $${pr} = $${v}.`;break}
    case 'rmean':ans=c.rm(r);text=`${base} ${eqs}. What does the remainder ${r} mean in this problem?`;
     opts=txtOpts(ans,rm?[`Each ${c.one} gets ${r} ${c.items}`,`${r} ${c.group} get no ${c.items}`,`There are ${r} ${c.group} in all`]
-     :[`${r} ${c.group} are full`,`Each ${c.one} holds ${r} ${c.items}`,`${r} ${c.group} are empty`]);
+     :[`${r} ${c.group} are full`,`Each ${c.one} gets ${r} ${c.items}`,`${r} ${c.group} are empty`]);
     exp=`The remainder is what is left after making equal groups. ${ans[0].toUpperCase()+ans.slice(1)}.`;break;
    case 'qmean':ans=c.qm(q);text=`${base} ${eqs}. What does the quotient ${q} mean in this problem?`;
     opts=txtOpts(ans,rm?[`${q} ${c.items} are left over`,`${q} ${c.group} get no ${c.items}`,`There are ${q} ${c.items} in all`]
-     :[`${q} ${c.items} are left over`,`Each ${c.one} holds ${q} ${c.items}`,`There are ${q} ${c.items} in all`]);
+     :[`${q} ${c.items} are left over`,`Each ${c.one} gets ${q} ${c.items}`,`There are ${q} ${c.items} in all`]);
     exp=rm?`The quotient tells how many ${c.items} go to each of the ${k} ${c.group}. ${ans}.`:`The quotient counts the complete groups of ${k}. ${ans}.`;break;
    case 'how':{
     text=`${base} ${eqs}. How do you use the quotient and remainder to answer "${c.main}"`;
@@ -351,7 +402,8 @@ function genQ(){
   }
   const key=kind+n+k;if(recentQ.includes(key)&&tries<19)continue;
   recentQ.push(key);if(recentQ.length>10)recentQ.shift();
-  return{text,opts,ans,exp};
+  const mty=['model','check','dividend','badrem'].includes(kind)?'eq':ty;
+  return{text,opts,ans,exp,kind,skill:SKILL[kind],m:kind==='maxrem'?null:{n,k,q,r,ty:mty,c},hint:hintFor(kind,SKILL[kind],n,k,q,r,c,ty)};
  }
 }
 
@@ -472,7 +524,7 @@ function newGame(){
  hero=HEROES.find(h=>h.id===heroSel)||HEROES[0];
  P={x:0,y:0,r:17,speed:175,hp:120,maxHp:120,regen:0,dmg:1,cd:1,area:1,magnet:150,inv:0,fx:1,fy:0,armor:0,luck:0,extra:0,xpg:1,revive:0,w:{darts:1,orbit:0,aura:0,zap:0,boom:0,plane:0,beam:0,glue:0,staple:0}};
  hero.init(P);
- G={mode:'play',t:0,kills:0,level:1,xp:0,need:need(1),spawn:0,nextBoss:60,bossN:0,bossKills:0,nextSwarm:45,tier:0,seen:1,pend:0,chests:0,right:0,wrong:0,streak:0,shake:0,boxes:[],nextBox:14,buff:{freeze:0,frenzy:0,star:0}};
+ G={mode:'play',t:0,kills:0,level:1,xp:0,need:need(1),spawn:0,nextBoss:60,bossN:0,bossKills:0,nextSwarm:45,tier:0,seen:1,pend:0,chests:0,right:0,wrong:0,streak:0,shake:0,boxes:[],nextBox:14,sk:{},missed:[],buff:{freeze:0,frenzy:0,star:0}};
  E=[];S=[];EB=[];D=[];FX=[];GL=[];T={darts:.3,boom:1,zap:1,aura:.5,plane:.5,beam:1,glue:1,staple:1};orbA=0;retryQ=[];
  show('hud');hide('menu');hide('over');hide('pause');
  banner('Survive!','Slimes are coming');
@@ -628,23 +680,60 @@ function openBox(rar){
  nextReward();
 }
 let qCb=null,qCur=null,qDone=false,qCount=0,retryQ=[];
+const canSpeak=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+function sayText(t){return t.replace(/ r\?/g,' remainder what number').replace(/(\d) r(\d+)/g,'$1 remainder $2').replace(/(=\s|:\s)\?/g,'$1what number').replace(/÷/g,' divided by ').replace(/×/g,' times ').replace(/−/g,' minus ').replace(/\$(\d+)/g,'$1 dollars')}
+function hush(){try{if(canSpeak)speechSynthesis.cancel()}catch(e){}}
+function readQ(){if(!canSpeak||!qCur)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sayText(qCur.text)+'. Your choices are: '+qCur.opts.map(sayText).join('. '));u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function showHint(){const h=$('qHint');h.innerHTML='';(qCur.hint||['Read the question one more time. What is being shared or grouped?']).forEach(t=>{const d=document.createElement('div');d.textContent=t;h.appendChild(d)});h.classList.remove('hide');qCur.usedHint=true;$('hintB').disabled=true}
+// picture model: equal groups as boxes of dots, leftovers in a dashed gold box (like the worksheet's visual model)
+function modelEl(m){
+ const{n,k,q,r,ty,c}=m,wrap=document.createElement('div');wrap.className='model';
+ const gs=document.createElement('div');gs.className='grps';
+ const share=ty==='rem',groups=share?k:q,size=share?q:k,show=Math.min(groups,12);
+ const mk=(cnt,cls,empty)=>{const b=document.createElement('div');b.className='grp'+(cls?' '+cls:'');b.style.gridTemplateColumns=`repeat(${Math.min(5,cnt+(empty||0))},11px)`;
+  for(let i=0;i<cnt;i++)b.appendChild(document.createElement('i'));for(let i=0;i<(empty||0);i++){const e=document.createElement('i');e.className='e';b.appendChild(e)}return b};
+ for(let i=0;i<show;i++)gs.appendChild(mk(size));
+ if(groups>show){const t=document.createElement('div');t.className='mchip';t.textContent=`+ ${groups-show} more groups of ${size}`;gs.appendChild(t)}
+ if(r)gs.appendChild(mk(r,'left',ty==='up'?k-r:0));
+ const cap=document.createElement('div');cap.className='mcap';
+ cap.textContent=ty==='up'?`${q} full ${c.group} of ${k}. The ${r} leftover ${c.items} need 1 more ${c.one}: ${q+1} ${c.group} in all.`
+  :ty==='down'?`${q} ${c.group} of ${k}. ${r} ${c.items} left over, not enough for another ${c.one}.`
+  :ty==='rem'?`${k} ${c.group} get ${q} ${c.items} each. ${r} ${c.items} are left over.`
+  :`${q} groups of ${k}, with ${r} left over. ${n} ÷ ${k} = ${q} r${r}.`;
+ wrap.append(gs,cap);return wrap}
+function recordSkill(s,ok){if(!s)return;const v=SK[s]||(SK[s]={r:0,w:0});v[ok?'r':'w']++;if(v.r+v.w>40){v.r*=.9;v.w*=.9}store.set('skills',SK);
+ const g=G.sk[s]||(G.sk[s]={r:0,w:0});g[ok?'r':'w']++}
+function report(el,data,missed,note){
+ el.innerHTML='';const h=document.createElement('h3');h.textContent='Practice report';const nt=document.createElement('div');nt.className='note';nt.textContent=note;el.append(h,nt);
+ const rows=Object.keys(SKN).filter(s=>data[s]&&data[s].r+data[s].w>=.5);
+ if(!rows.length){const d=document.createElement('div');d.textContent='No questions answered yet.';el.appendChild(d);return}
+ rows.forEach(s=>{const v=data[s],t=v.r+v.w,pc=Math.round(v.r/t*100);const d=document.createElement('div');d.className='sk';
+  const row=document.createElement('div');row.className='row';const a=document.createElement('span');a.textContent=SKN[s];const b=document.createElement('span');b.textContent=`${Math.round(v.r)} of ${Math.round(t)}`;row.append(a,b);
+  const bar=document.createElement('div');bar.className='bar2';const i=document.createElement('i');i.style.width=pc+'%';i.style.background=pc>=80?'#22c55e':pc>=50?'#ffb21e':'#ff8a3d';bar.appendChild(i);d.append(row,bar);el.appendChild(d)});
+ if(missed&&missed.length){const h2=document.createElement('div');h2.style.marginTop='10px';h2.textContent='Practice these together:';const ul=document.createElement('ul');ul.className='miss';
+  missed.slice(-4).forEach(m=>{const li=document.createElement('li');li.textContent=(m.text.length>110?m.text.slice(0,107)+'…':m.text)+' ';const b=document.createElement('b');b.textContent='Answer: '+m.ans;li.appendChild(b);ul.appendChild(li)});el.append(h2,ul)}
+}
 function ask(title,sub,cb){
  qCount++;let again=false;
  if(retryQ.length&&retryQ[0].due<=qCount){qCur=retryQ.shift().q;qCur.opts=shuffle(qCur.opts.slice());again=true}else qCur=genQ();
  qCb=cb;qDone=false;$('qTitle').textContent=title;$('qSub').textContent=(again?'Try this one again · ':'')+sub+(G.streak>1?` · Streak ${G.streak}`:'');const qt=$('qText');qt.classList.toggle('eq',!!qCur.eq);qt.textContent='';
  if(qCur.eq){const i=qCur.text.indexOf(': '),l=document.createElement('div'),m=document.createElement('div');l.className='eql';l.textContent=qCur.text.slice(0,i+1);m.textContent=qCur.text.slice(i+2);qt.append(l,m)}else qt.textContent=qCur.text;
  const box=$('qOpts');box.innerHTML='';qCur.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>answer(i);box.appendChild(b)});
- hide('qFb');show('quiz');box.firstChild.focus({preventScroll:true});
+ hide('qFb');hide('qHint');$('hintB').disabled=false;$('readB').disabled=false;$('readB').classList.toggle('hide',!canSpeak);qCur.usedHint=false;
+ show('quiz');box.firstChild.focus({preventScroll:true});
 }
 function answer(i){
  if(qDone)return;qDone=true;const ok=qCur.opts[i]===qCur.ans;const btns=[...$('qOpts').children];
  btns.forEach((b,j)=>{b.disabled=true;if(qCur.opts[j]===qCur.ans)b.classList.add('ok');else if(j===i)b.classList.add('bad')});
- if(ok){G.right++;G.streak++}else{G.wrong++;G.streak=0;retryQ.push({q:qCur,due:qCount+3})}
+ hush();$('hintB').disabled=true;recordSkill(qCur.skill,ok);
+ if(ok){G.right++;G.streak++}else{G.wrong++;G.streak=0;retryQ.push({q:qCur,due:qCount+3});G.missed.push({text:qCur.text,ans:qCur.ans})}
  const fb=$('qFb');fb.className=ok?'ok':'bad';fb.innerHTML='';
  const h=document.createElement('h3');h.textContent=ok?(G.streak>=3?`Correct! ${G.streak} in a row`:'Correct!'):'Not quite';fb.appendChild(h);
  const p=document.createElement('div');p.textContent=(ok?'':`The answer is: ${qCur.ans}. `)+qCur.exp+(ok?'':' This one will come back later.');fb.appendChild(p);
  if(ok&&G.streak>=2){const s=document.createElement('div');s.style.marginTop='4px';s.textContent='Streak bonus: better odds for Epic and Legendary cards.';fb.appendChild(s)}
- const c=document.createElement('button');c.className='btn';c.textContent='Continue';c.onclick=()=>{hide('quiz');qCb(ok)};fb.appendChild(c);
+ if(qCur.m){const box=document.createElement('div');const pb=document.createElement('button');pb.className='tb pic';pb.textContent='See the picture';
+  const open=()=>{box.innerHTML='';box.appendChild(modelEl(qCur.m));pb.remove()};pb.onclick=open;fb.append(pb,box);if(!ok)open()}
+ const c=document.createElement('button');c.className='btn';c.textContent='Continue';c.onclick=()=>{hush();hide('quiz');qCb(ok)};fb.appendChild(c);
  c.focus({preventScroll:true});
 }
 let offered=[];
@@ -754,6 +843,7 @@ function gameOver(){
  const st=[['Time survived',fmt(G.t)],['Level',G.level],['Monsters KO\'d',G.kills],['Bosses beaten',G.bossKills],['Questions right',`${G.right} of ${tot}`],['Accuracy',acc]];
  const box=$('oStats');box.innerHTML='';st.forEach(([l,v])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=v;const s=document.createElement('span');s.textContent=l;d.append(b,s);box.appendChild(d)});
  const d=document.createElement('div');d.className='t';d.style.gridColumn='1/-1';const b=document.createElement('b');b.textContent='+'+earned;const s=document.createElement('span');s.textContent=`Tokens earned (${tokens} total)`;d.append(b,s);box.appendChild(d);
+ report($('oRep'),G.sk,G.missed,'This game, by skill. Skills with lower scores come up more often in the next games.');
  hide('hud');show('over');joy=null;
 }
 function renderMenu(){
@@ -773,6 +863,8 @@ function pause(){if(!G||G.mode!=='play')return;G.mode='pause';const l=$('loadout
  rows.forEach(([a,b])=>{const d=document.createElement('div');const s1=document.createElement('span');s1.textContent=a;const s2=document.createElement('span');s2.textContent=b;d.append(s1,s2);l.appendChild(d)});show('pause')}
 function resume(){hide('pause');G.mode='play';last=performance.now()}
 
+$('hintB').onclick=showHint;$('readB').onclick=readQ;
+$('progB').onclick=()=>{report($('pRep'),SK,null,'All games on this device, by skill (Common Core 4.OA.3 and 4.NBT.6). Skills with lower scores come up more often.');show('prog');$('progX').focus({preventScroll:true})};$('progX').onclick=()=>{hide('prog');$('playB').focus({preventScroll:true})};
 $('playB').onclick=newGame;$('againB').onclick=newGame;$('menuB').onclick=toMenu;
 $('pauseB').onclick=pause;$('resumeB').onclick=resume;$('quitB').onclick=()=>{hide('pause');gameOver()};
 addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;
@@ -780,6 +872,7 @@ addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.ke
  if(!G)return;
  if((k==='p'||k==='Escape')){if(G.mode==='play')pause();else if(G.mode==='pause')resume()}
  if(G.mode==='quiz'&&!qDone&&/^[1-4]$/.test(k))answer(+k-1);
+ if(G.mode==='quiz'&&!qDone&&k==='h'&&!$('hintB').disabled)showHint();
  if((G.mode==='quiz'&&!qDone)||G.mode==='cards'){const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:G.mode==='quiz'?2:1,ArrowUp:G.mode==='quiz'?-2:-1}[e.key];
   if(step){const bs=[...$(G.mode==='quiz'?'qOpts':'cardRow').children];let i=bs.indexOf(document.activeElement);i=i<0?0:(i+step+bs.length)%bs.length;bs[i].focus({preventScroll:true})}}
  if(G.mode==='cards'&&/^[1-3]$/.test(k))choose(+k-1);
