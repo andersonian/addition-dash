@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Remainder Rumble</title>
-<meta name="claude:search" content="A monster-swarm survival game in the style of Blooket and Vampire Survivors where you level up by answering division word problems about interpreting remainders. Pick a blocky animal hero, dodge growing waves of slimes, bats, skeletons, ghosts, golems and demons, and fight bosses. Correct answers unlock Common, Rare, Epic and Legendary upgrade cards. Bright cartoon arena with chunky buttons.">
+<meta name="claude:search" content="A monster-swarm survival game in the style of Blooket and Vampire Survivors where you level up by answering division word problems about interpreting remainders. Pick a blocky animal hero, dodge growing waves of slimes, bats, robots, ghosts, golems and dragonlings, and fight bosses. Correct answers unlock Common, Rare, Epic and Legendary upgrade cards. Bright cartoon arena with chunky buttons.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -298,15 +298,15 @@ function drawEnemy(e,T){
  shadow(e.x,e.y,s);
  g.save();g.translate(e.x,e.y);
  const k=e.base||e.k;
- if(e.boss&&e.k==='dragon'){const f=Math.sin(T*6)*.3;g.fillStyle='#7f1d1d';g.beginPath();g.moveTo(-s*.5,-s*.2);g.lineTo(-s*1.9,-s*(1+f));g.lineTo(-s*1.3,s*.4);g.closePath();g.moveTo(s*.5,-s*.2);g.lineTo(s*1.9,-s*(1+f));g.lineTo(s*1.3,s*.4);g.closePath();g.fill()}
+ if(e.boss&&e.k==='dragon'){const f=Math.sin(T*6)*.3;g.fillStyle='#c2410c';g.beginPath();g.moveTo(-s*.5,-s*.2);g.lineTo(-s*1.9,-s*(1+f));g.lineTo(-s*1.3,s*.4);g.closePath();g.moveTo(s*.5,-s*.2);g.lineTo(s*1.9,-s*(1+f));g.lineTo(s*1.3,s*.4);g.closePath();g.fill()}
  if(k==='slime'){const w=Math.sin(T*6+e.ph)*.06;g.beginPath();g.moveTo(-s,s*.75);g.arc(0,s*.15,s,Math.PI,0);g.lineTo(s,s*.75);g.quadraticCurveTo(0,s*(1+w),-s,s*.75);g.fillStyle=c;g.fill();circ(-s*.45,-s*.35,s*.18,'rgba(255,255,255,.55)');eyes(s*.35,s*.15,s*.24,lx,ly,!!e.boss)}
- else if(k==='bat'){const f=Math.sin(T*16+e.ph);g.fillStyle=e.flash>0?'#fff':'#4c2a85';g.beginPath();g.moveTo(-s*.4,0);g.lineTo(-s*2,-s*.4+f*s*.6);g.lineTo(-s*1.2,s*.6);g.closePath();g.moveTo(s*.4,0);g.lineTo(s*2,-s*.4+f*s*.6);g.lineTo(s*1.2,s*.6);g.closePath();g.fill();tri(-s*.7,-s*.5,-s*.3,-s*1.2,0,-s*.7,c);tri(s*.7,-s*.5,s*.3,-s*1.2,0,-s*.7,c);circ(0,0,s,c);eyes(s*.35,-s*.1,s*.24,lx,ly,true,'#d61f45')}
- else if(k==='skel'){rr(-s,-s,s*2,s*2,s*.45,c);circ(-s*.38,-s*.15,s*.3,'#1d1b33');circ(s*.38,-s*.15,s*.3,'#1d1b33');circ(-s*.38+lx*3,-s*.15+ly*3,s*.1,'#fff');circ(s*.38+lx*3,-s*.15+ly*3,s*.1,'#fff');g.fillStyle='#1d1b33';for(let i=-2;i<=2;i++)g.fillRect(i*s*.22-1.5,s*.42,3,s*.3)}
+ else if(k==='bat'){const f=Math.sin(T*16+e.ph);g.fillStyle=e.flash>0?'#fff':'#4c2a85';g.beginPath();g.moveTo(-s*.4,0);g.lineTo(-s*2,-s*.4+f*s*.6);g.lineTo(-s*1.2,s*.6);g.closePath();g.moveTo(s*.4,0);g.lineTo(s*2,-s*.4+f*s*.6);g.lineTo(s*1.2,s*.6);g.closePath();g.fill();tri(-s*.7,-s*.5,-s*.3,-s*1.2,0,-s*.7,c);tri(s*.7,-s*.5,s*.3,-s*1.2,0,-s*.7,c);circ(0,0,s,c);eyes(s*.35,-s*.1,s*.24,lx,ly,true,'#1d1b33')}
+ else if(k==='skel'){g.strokeStyle='#5b616b';g.lineWidth=3;g.beginPath();g.moveTo(0,-s);g.lineTo(0,-s*1.45);g.stroke();circ(0,-s*1.5,s*.18,'#ffd23f');rr(-s,-s,s*2,s*2,s*.45,c);circ(-s*.38,-s*.15,s*.3,'#1d1b33');circ(s*.38,-s*.15,s*.3,'#1d1b33');circ(-s*.38+lx*3,-s*.15+ly*3,s*.1,'#fff');circ(s*.38+lx*3,-s*.15+ly*3,s*.1,'#fff');g.fillStyle='#1d1b33';for(let i=-2;i<=2;i++)g.fillRect(i*s*.22-1.5,s*.42,3,s*.3)}
  else if(k==='ghost'){g.globalAlpha=e.boss?1:.85;g.beginPath();g.moveTo(-s,s*.8);g.arc(0,0,s,Math.PI,0);g.lineTo(s,s*.8);const wv=Math.sin(T*8+e.ph)*s*.15;for(let i=0;i<4;i++){const x0=s-(i+.5)*s*.5;g.quadraticCurveTo(x0,s*1.15+(i%2?wv:-wv),x0-s*.25,s*.8)}g.closePath();g.fillStyle=c;g.fill();g.globalAlpha=1;
-  g.fillStyle=e.boss?'#ff3355':'#1d1b33';g.beginPath();g.ellipse(-s*.35+lx*2,-s*.1,s*.16,s*.26,0,0,TAU);g.ellipse(s*.35+lx*2,-s*.1,s*.16,s*.26,0,0,TAU);g.fill();
-  if(e.boss){g.strokeStyle='#cbd5e1';g.lineWidth=5;g.beginPath();g.moveTo(s*1.1,s*1.1);g.lineTo(s*1.2,-s*1.3);g.stroke();g.strokeStyle='#e2e8f0';g.lineWidth=6;g.beginPath();g.arc(s*.4,-s*1.25,s*.8,-.2,-Math.PI*.95,true);g.stroke()}}
+  g.fillStyle='#1d1b33';g.beginPath();g.ellipse(-s*.35+lx*2,-s*.1,s*.16,s*.26,0,0,TAU);g.ellipse(s*.35+lx*2,-s*.1,s*.16,s*.26,0,0,TAU);g.fill();
+  }
  else if(k==='golem'){rr(-s,-s,s*2,s*2,s*.3,'#5b616b');rr(-s,-s,s*2,s*1.85,s*.3,c);g.strokeStyle='#5b616b';g.lineWidth=2;g.beginPath();g.moveTo(-s*.6,-s*.9);g.lineTo(-s*.3,-s*.5);g.lineTo(-s*.5,-s*.2);g.moveTo(s*.7,s*.2);g.lineTo(s*.35,s*.5);g.stroke();g.fillStyle='#ffd23f';g.fillRect(-s*.55,-s*.2,s*.35,s*.18);g.fillRect(s*.2,-s*.2,s*.35,s*.18)}
- else if(k==='demon'){tri(-s*.8,-s*.5,-s*.95,-s*1.5,-s*.3,-s*.85,'#3b0d0d');tri(s*.8,-s*.5,s*.95,-s*1.5,s*.3,-s*.85,'#3b0d0d');circ(0,0,s,c);eyes(s*.36,-s*.1,s*.25,lx,ly,true,'#7f1d1d');tri(-s*.3,s*.4,-s*.15,s*.4,-s*.22,s*.65,'#fff');tri(s*.3,s*.4,s*.15,s*.4,s*.22,s*.65,'#fff')}
+ else if(k==='demon'){circ(-s*.6,-s*.85,s*.28,'#fde68a');circ(s*.6,-s*.85,s*.28,'#fde68a');circ(0,0,s,c);circ(0,s*.35,s*.45,'#fed7aa');eyes(s*.36,-s*.15,s*.25,lx,ly,false);circ(-s*.15,s*.35,s*.06,'#9a3412');circ(s*.15,s*.35,s*.06,'#9a3412')}
  if(e.boss&&(e.k==='kingslime'||e.k==='batqueen')){g.fillStyle='#ffcf3f';g.beginPath();const y0=-s*(k==='bat'?1.05:.85);g.moveTo(-s*.5,y0);g.lineTo(-s*.55,y0-s*.55);g.lineTo(-s*.25,y0-s*.3);g.lineTo(0,y0-s*.65);g.lineTo(s*.25,y0-s*.3);g.lineTo(s*.55,y0-s*.55);g.lineTo(s*.5,y0);g.closePath();g.fill();g.strokeStyle='#b8860b';g.lineWidth=2;g.stroke()}
  g.restore();
  if(e.elite){g.strokeStyle='#ffcf3f';g.lineWidth=3;g.beginPath();g.arc(e.x,e.y,s+5,0,TAU);g.stroke();g.fillStyle='rgba(0,0,0,.5)';g.fillRect(e.x-s,e.y-s-12,s*2,4);g.fillStyle='#ffcf3f';g.fillRect(e.x-s,e.y-s-12,s*2*Math.max(0,e.hp/e.max),4)}
@@ -347,15 +347,15 @@ const PASS=[
 const ETYPES=[
 {k:'slime',nm:'Slimes',t:0,hp:12,sp:58,dmg:6,r:14,c:'#5ad16a',xp:1},
 {k:'bat',nm:'Bats',t:40,hp:9,sp:102,dmg:6,r:12,c:'#8b5cf6',xp:1},
-{k:'skel',nm:'Skeletons',t:95,hp:34,sp:62,dmg:10,r:15,c:'#ece6d2',xp:2},
+{k:'skel',nm:'Robots',t:95,hp:34,sp:62,dmg:10,r:15,c:'#b8c4d6',xp:2},
 {k:'ghost',nm:'Ghosts',t:155,hp:30,sp:84,dmg:12,r:15,c:'#a5e6ff',xp:2},
 {k:'golem',nm:'Golems',t:225,hp:150,sp:42,dmg:18,r:24,c:'#9aa0aa',xp:4},
-{k:'demon',nm:'Demons',t:300,hp:95,sp:96,dmg:16,r:17,c:'#ef4444',xp:4}];
+{k:'demon',nm:'Dragonlings',t:300,hp:95,sp:96,dmg:16,r:17,c:'#fb923c',xp:4}];
 const BOSSES=[
 {k:'kingslime',base:'slime',name:'King Slime',hp:700,sp:52,r:46,c:'#2fae45',dmg:20},
 {k:'batqueen',base:'bat',name:'Bat Queen',hp:900,sp:72,r:36,c:'#7c3aed',dmg:18},
-{k:'reaper',base:'ghost',name:'Remainder Reaper',hp:1300,sp:56,r:42,c:'#475569',dmg:22},
-{k:'dragon',base:'demon',name:'Division Dragon',hp:1900,sp:50,r:48,c:'#dc2626',dmg:26}];
+{k:'reaper',base:'ghost',name:'Remainder Ghost',hp:1300,sp:56,r:42,c:'#475569',dmg:22},
+{k:'dragon',base:'demon',name:'Division Dragon',hp:1900,sp:50,r:48,c:'#f97316',dmg:26}];
 
 /* ---------- state ---------- */
 let P,G,E,S,EB,D,FX,T={},orbA=0,hero=HEROES[0];
@@ -395,7 +395,7 @@ function hit(e,d,soft){
 }
 function burst(x,y,c,n){for(let i=0;i<n&&FX.length<220;i++){const a=rand(0,TAU),s=rand(60,220);FX.push({k:'p',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.3,.6),c,s:rand(3,6)})}}
 function kill(e){
- e.dead=true;G.kills++;burst(e.x,e.y,e.c,e.boss?40:6);
+ e.dead=true;G.kills++;burst(e.x,e.y,'#fff3b0',e.boss?24:4);burst(e.x,e.y,'#ffcf3f',e.boss?16:3);
  if(e.boss){G.bossKills++;D.push({k:'chest',x:e.x,y:e.y});for(let i=0;i<24;i++)D.push({k:'gem',x:e.x+rand(-60,60),y:e.y+rand(-60,60),v:3});
   if(e.k==='kingslime')for(let i=0;i<6;i++)spawnEnemy(ETYPES[0],e.x+rand(-40,40),e.y+rand(-40,40),i<2);
   banner(e.name+' defeated!','It dropped a treasure chest');G.shake=12;}
@@ -403,7 +403,7 @@ function kill(e){
   if(Math.random()<.012)D.push({k:'apple',x:e.x,y:e.y});
   if(e.elite&&Math.random()<.3)D.push({k:'chest',x:e.x,y:e.y});}
 }
-function hurt(d){if(P.inv>0)return;P.hp-=d;P.inv=.6;G.shake=6;burst(P.x,P.y,'#ff4d4d',8);if(P.hp<=0)gameOver()}
+function hurt(d){if(P.inv>0)return;P.hp-=d;P.inv=.6;G.shake=6;burst(P.x,P.y,'#fff3b0',8);if(P.hp<=0)gameOver()}
 
 /* ---------- update ---------- */
 function update(dt){

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Gario's Rainbow Run</title>
-<meta name="claude:search" content="A side-scrolling platform game for kids where the hero Gario runs and jumps through a bright world, bops blob monsters and hits question blocks that open math word problems. Right answers unlock power-ups: a robot suit, lava armor and rainbow god mode. Built for a tablet with big on-screen buttons, like a classic jump-and-run game.">
+<meta name="claude:search" content="A side-scrolling platform game for kids where the hero Gario runs and jumps through a bright world, bops blob monsters and hits question blocks that open math word problems. Right answers unlock power-ups: a robot suit, lava armor and rainbow super mode. Built for a tablet with big on-screen buttons, like a classic jump-and-run game.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: loud, sunny arcade. IDEA: a handheld platformer cartridge. PICTURE: the running world itself, full screen.
@@ -61,7 +61,7 @@ h1{font-size:clamp(38px,7vw,68px);margin:0;line-height:1;text-shadow:0 5px 0 #00
 </style>
 <div class="ov on" id="start">
   <h1>Gario's Rainbow Run</h1>
-  <p class="sub">Run, jump and bop the Grumplings. Hit the <b style="color:var(--gold)">?</b> blocks to solve word problems. Right answers power up Gario: Robot Suit, then Lava Armor, then RAINBOW GOD MODE!</p>
+  <p class="sub">Run, jump and bop the Grumplings. Hit the <b style="color:var(--gold)">?</b> blocks to solve word problems. Right answers power up Gario: Robot Suit, then Lava Armor, then RAINBOW SUPER MODE!</p>
   <button class="btn" id="go">Play!</button>
 </div>
 <div class="ov" id="qov">
@@ -102,7 +102,7 @@ function fit(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.
 addEventListener('resize',fit);fit();
 
 const GY=460,LEN=7480,FLAG=7200;
-const POW=['Gario','Robot Suit','Lava Armor','RAINBOW GOD MODE'];
+const POW=['Gario','Robot Suit','Lava Armor','RAINBOW SUPER MODE'];
 let solids,enemies,coins,fires,P,cam,gold,okCount,queue,missed,paused,banner,frame,checkpoint,running=false,parts=[];
 const keys={};let jp=false,fp=false;
 
