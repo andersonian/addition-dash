@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kirby: My Puppy</title>
+<meta name="claude:search" content="A realistic puppy care game starring a yellow Labrador puppy shown in real-looking video. Players feed, water, walk, bathe, brush and train her through a day clock, with changing weather, daily goals, surprise events and special days. Short reading and second-grade math questions are part of each care action, and players unlock tricks and photos for a photo album.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff6ea;--ink:#2a211c;--soft:#7a6a5e;--pink:#e2507a;--pinkd:#c23a63;--teal:#1d8a83;--card:#fff;--line:#f0e2cf;--gold:#f2b632}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 19px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;margin:0;line-height:1.1}
+button{font:inherit;font-weight:800;color:inherit;cursor:pointer;border:0;border-radius:16px;background:#fff;padding:10px 16px;min-height:56px;box-shadow:0 3px 0 #e7d6bf,0 0 0 2px #ecdcc6 inset}
+button:hover{background:#fffaf2}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pk{background:var(--pink);color:#fff;box-shadow:0 3px 0 var(--pinkd)}.pk:hover{background:#ea5f87}
+.tl{background:var(--teal);color:#fff;box-shadow:0 3px 0 #136660}.tl:hover{background:#229a92}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:1320px;margin:0 auto;padding:14px 16px 6px}
+header h1{font-size:34px}header h1 span{color:var(--pink)}
+.top{display:flex;flex-wrap:wrap;gap:8px}
+.top button{min-height:56px;font-size:17px;padding:6px 14px}
+</style>
+<header>
+  <h1>Kirby <span>&middot;</span> My Puppy</h1>
+  <div class="top">
+    <button id="bAlbum">Photo album</button>
+    <button id="bTricks">Tricks</button>
+    <button id="bSound" aria-pressed="true">Sound: on</button>
+    <button id="bAdult">Grown-ups</button>
+  </div>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;max-width:1320px;margin:0 auto;padding:6px 16px 28px;align-items:start}
+@media(max-width:920px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#d8c7b0 center/cover;box-shadow:0 10px 30px rgba(60,40,20,.18)}
+#stage video,#stage .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+#stage .on{opacity:1}
+.chips{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;z-index:4}
+.chip{background:rgba(255,255,255,.92);border-radius:999px;padding:4px 14px;font-weight:900;font-size:17px}
+.chip.day{background:var(--pink);color:#fff}
+#think{position:absolute;left:14px;bottom:14px;max-width:70%;background:rgba(255,255,255,.95);border-radius:20px 20px 20px 4px;padding:10px 16px;z-index:4;font-weight:800;transition:opacity .3s}
+#think:empty{opacity:0}
+#think i{color:var(--pink);font-style:normal}
+#ev{position:absolute;inset:0;z-index:6;display:none;align-items:flex-end;justify-content:center;padding:14px;background:linear-gradient(transparent 40%,rgba(30,20,10,.55))}
+#ev.show{display:flex}
+#ev .card{max-width:640px;width:100%}
+.rain::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 22px,rgba(255,255,255,.22) 22px 23px);animation:fall .5s linear infinite}
+@keyframes fall{to{background-position:-30px 120px}}
+</style>
+<main class="wrap">
+  <div>
+    <section id="stage" aria-label="Kirby">
+      <img class="ph on" id="still" alt="Kirby the puppy">
+      <video id="vA" muted playsinline preload="auto"></video>
+      <video id="vB" playsinline preload="auto"></video>
+      <div class="chips"><span class="chip day" id="cDay"></span><span class="chip" id="cTime"></span><span class="chip" id="cWx"></span><span class="chip" id="cSpecial" hidden></span></div>
+      <div id="think" aria-live="polite"></div>
+      <div id="ev" aria-live="polite"></div>
+    </section>
+    <style>
+    .needs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+    @media(max-width:600px){.needs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .need{background:var(--card);border-radius:16px;padding:8px 12px;box-shadow:0 0 0 2px var(--line) inset}
+    .need b{display:block;font-size:15px;font-weight:900}
+    .bar{height:12px;border-radius:99px;background:#f1e7da;overflow:hidden;margin-top:4px}
+    .bar i{display:block;height:100%;border-radius:99px;transition:width .6s}
+    </style>
+    <div class="needs" id="needs"></div>
+  </div>
+  <style>
+  .card{background:var(--card);border-radius:20px;padding:18px 20px;box-shadow:0 0 0 2px var(--line) inset,0 6px 18px rgba(60,40,20,.08)}
+  #side .card+.card{margin-top:14px}
+  .goals{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+  .goals li{display:flex;gap:10px;align-items:center}
+  .tick{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:0 0 0 3px var(--line) inset;display:grid;place-items:center;font-weight:900;color:#fff}
+  .done .tick{background:var(--teal);box-shadow:none}
+  .goals small{color:var(--soft)}
+  .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+  .acts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;font-size:17px;line-height:1.15}
+  .acts small{font-weight:700;color:var(--soft);font-size:13px}
+  .acts .hint{box-shadow:0 3px 0 var(--pinkd),0 0 0 3px var(--pink) inset}
+  .q p{margin:.3em 0 .7em}
+  .opts{display:grid;gap:10px}
+  .opts button{text-align:left}
+  .show{box-shadow:0 0 0 4px var(--teal) inset!important}
+  .ok{background:var(--teal)!important;color:#fff;opacity:1!important}
+  .shake{animation:shake .3s 2}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:280px}
+  .ans{font-size:40px;font-weight:900;min-width:110px;text-align:center;border-radius:14px;padding:2px 12px;box-shadow:0 0 0 3px var(--line) inset;min-height:60px}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-top:10px}
+  .tip{background:#fff4dc;border-radius:14px;padding:10px 14px;margin:8px 0}
+  .slots{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .slots span{width:44px;height:54px;border-bottom:5px solid var(--ink);font-size:36px;font-weight:900;text-align:center;line-height:54px;color:var(--pink)}
+  .tiles{display:flex;flex-wrap:wrap;gap:8px}.tiles button{width:56px;font-size:26px;padding:0}
+  .small{font-size:15px;color:var(--soft)}
+  .stars{color:var(--gold);font-size:22px;letter-spacing:2px}
+  .clock{width:150px;height:150px;display:block;margin:4px auto}
+  </style>
+  <aside id="side"></aside>
+</main>
+<div id="modal"></div>
+<style>
+.modal{position:fixed;inset:0;background:rgba(30,20,10,.55);display:grid;place-items:center;z-index:20;padding:16px;overflow:auto}
+.modal .card{max-width:860px;width:100%}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px}
+.album figure{margin:0;background:#f6ede1;border-radius:14px;overflow:hidden}
+.album img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.album figcaption{padding:6px 10px;font-size:15px}
+.album .lock{aspect-ratio:16/9;display:grid;place-items:center;color:var(--soft);font-weight:900;font-size:34px}
+.big{width:100%;border-radius:16px;aspect-ratio:16/9;object-fit:cover}
+</style>
+
+<script src="learning.js"></script>
+<script>
+{
+const { FACTS, TF, RHYMES, TALK, WORDS, BATH, clockSvg, mathQ } = window.Learning;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = v => Math.max(0, Math.min(100, v));
+
+
+/* ---------- saved progress ---------- */
+const KEY = 'kirby-my-puppy-save';
+const FRESH = { owner: '', day: 1, t: 480, needs: { food: 60, water: 70, energy: 90, fun: 60, clean: 85 }, tricks: { paw: 0, spin: 0, down: 0, speak: 0 }, tipIx: { paw: 0, spin: 0, down: 0, speak: 0 }, album: [], facts: [], lvl: 2, up: 0, down: 0, stars: 0, right: 0, today: null, sound: true, seenWx: [] };
+let S = JSON.parse(JSON.stringify(FRESH));
+try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j) S = { ...S, ...j }; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- sound ---------- */
+let AC = null;
+function tone(seq) { if (!S.sound) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); let t = AC.currentTime; for (const [f, d] of seq) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); t += d * .8; } } catch (e) {} }
+const sfx = { yes: () => tone([[660, .12], [990, .2]]), no: () => tone([[300, .18]]), tap: () => tone([[540, .05]]), star: () => tone([[784, .1], [988, .1], [1318, .25]]) };
+
+/* ---------- video stage ---------- */
+const SCENE = { idle: 'home', happy: 'home', paw: 'home', spin: 'home', down: 'home', speak: 'home', brush: 'home', tug: 'home', eat: 'kitchen', drink: 'kitchen', fetch: 'park', sniff: 'park', shake: 'bath', sleep: 'bed' };
+const still = $('#still'), vA = $('#vA'), vB = $('#vB');
+let busy = false, mode = 'idle';
+function showStill(scene) { still.src = `img/${scene}.jpg`; still.classList.add('on'); }
+function loop(name) {
+  mode = name; showStill(SCENE[name]);
+  vB.pause(); vB.classList.remove('on');
+  vA.src = `vid/${name}.mp4`; vA.loop = true; vA.muted = true;
+  vA.oncanplay = () => { vA.classList.add('on'); };
+  vA.play().catch(() => {});
+}
+function clip(name) {
+  busy = true; lockUI(true);
+  return new Promise(res => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; busy = false; lockUI(false); res(); };
+    showStill(SCENE[name]); vA.classList.remove('on'); vA.pause();
+    vB.src = `vid/${name}.mp4`; vB.loop = false; vB.muted = !S.sound; vB.currentTime = 0;
+    vB.onplaying = () => vB.classList.add('on');
+    vB.onended = () => { setTimeout(fin, 50); };
+    vB.onerror = fin;
+    vB.play().catch(() => { vB.muted = true; vB.play().catch(fin); });
+    setTimeout(fin, 9000);
+  });
+}
+function lockUI(on) { document.querySelectorAll('#side .acts button').forEach(b => b.disabled = on || b.dataset.off === '1'); }
+function think(t) { $('#think').innerHTML = t ? `<i>Kirby:</i> ${t}` : ''; }
+function showPhoto(id) { still.src = `img/a-${id}.jpg`; still.classList.add('on'); vA.classList.remove('on'); vB.classList.remove('on'); vA.pause(); }
+
+/* ---------- time, weather, needs ---------- */
+const fmtT = t => { let h = Math.floor(t / 60) % 24, m = t % 60, ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${String(m).padStart(2, '0')} ${ap}`; };
+const WX = {
+  sunny: { name: 'Sunny', say: 'The sun is out! Perfect for the park.' },
+  cloudy: { name: 'Cloudy and breezy', say: 'Leaves are blowing everywhere today!' },
+  rainy: { name: 'Rainy', say: 'Pitter-patter! Walks will be wet and muddy.' },
+  hot: { name: 'Hot', say: 'Phew, it is hot! Kirby will get thirsty fast.' },
+  snowy: { name: 'Snowy', say: 'It snowed last night! Kirby has never seen snow.' },
+};
+const NEEDS = [['food', 'Tummy', '#e2a23a'], ['water', 'Water', '#3a9be2'], ['energy', 'Energy', '#8a6ee0'], ['fun', 'Fun', '#e2507a'], ['clean', 'Clean', '#1d8a83']];
+function drawNeeds() {
+  $('#needs').innerHTML = NEEDS.map(([k, n, c]) => `<div class="need"><b>${n}</b><div class="bar" role="meter" aria-label="${n}" aria-valuenow="${Math.round(S.needs[k])}" aria-valuemin="0" aria-valuemax="100"><i style="width:${S.needs[k]}%;background:${c}"></i></div></div>`).join('');
+}
+function chips() {
+  const T = S.today;
+  $('#cDay').textContent = `Day ${S.day}`; $('#cTime').textContent = fmtT(S.t);
+  $('#cWx').textContent = T ? WX[T.wx].name : '';
+  $('#cSpecial').hidden = !(T && T.special); if (T && T.special) $('#cSpecial').textContent = SPECIALS[T.special].name;
+  $('#stage').classList.toggle('rain', !!(T && T.wx === 'rainy' && mode !== 'sleep'));
+}
+function passTime(min) {
+  const h = min / 60, hot = S.today.wx === 'hot';
+  S.needs.food = clamp(S.needs.food - 7 * h); S.needs.water = clamp(S.needs.water - (hot ? 15 : 9) * h);
+  S.needs.energy = clamp(S.needs.energy - 5 * h); S.needs.fun = clamp(S.needs.fun - 7 * h); S.needs.clean = clamp(S.needs.clean - 2 * h);
+  S.t += min;
+}
+function mood() {
+  const n = S.needs;
+  if (n.water < 30) return 'I am SO thirsty. Water, please?';
+  if (n.food < 30) return 'My tummy is rumbling. Is it dinner time?';
+  if (n.energy < 25) return 'Yaaawn. I could use a little nap.';
+  if (n.clean < 30) return 'I smell a little... doggy. Bath? Brush?';
+  if (n.fun < 30) return 'Wanna play? Huh? Huh? Wanna play?';
+  return pick(['I love you so much!', 'Best. Owner. EVER.', 'What are we doing next?', 'Wag wag wag!', `I love my ${esc(S.owner || 'human')}!`]);
+}
+
+/* ---------- days: specials, goals, events ---------- */
+const SPECIALS = {
+  home: { name: 'Welcome home!', say: 'Kirby just came home today! Help her feel safe and happy.' },
+  vet: { name: 'Vet check-up day', say: 'Kirby has a check-up today. Take her to the vet!' },
+  show: { name: 'Trick show day', say: 'Family trick show tonight! Practice your tricks.' },
+  bday: { name: "Kirby's birthday!", say: 'Kirby is 3 months old today! Happy birthday, Kirby!' },
+  beach: { name: 'Beach day', say: 'Road trip! Kirby is going to the beach today.' },
+  lazy: { name: 'Lazy Sunday', say: 'A slow, cozy day. Lots of naps and snuggles.' },
+};
+const GOALS = {
+  feed2: { t: 'Feed Kirby 2 meals', n: 2, on: 'feed' }, water2: { t: 'Give Kirby fresh water 2 times', n: 2, on: 'water' },
+  fetch2: { t: 'Play fetch 2 times', n: 2, on: 'fetch', not: ['rainy'] }, walk: { t: 'Take Kirby for a walk', n: 1, on: 'walk' },
+  train2: { t: 'Practice tricks 2 times', n: 2, on: 'train' }, brush: { t: 'Brush Kirby', n: 1, on: 'brush' },
+  bath: { t: 'Give Kirby a bath', n: 1, on: 'bath' }, tug2: { t: 'Play tug 2 times', n: 2, on: 'tug' },
+  nap: { t: 'Let Kirby take a nap', n: 1, on: 'nap' }, right4: { t: 'Get 4 answers right on the first try', n: 4, on: 'right' },
+  facts2: { t: 'Read 2 dog facts', n: 2, on: 'fact' }, vet: { t: "Take Kirby to her check-up", n: 1, on: 'vet' },
+  show2: { t: 'Do 2 tricks in the trick show', n: 2, on: 'show' }, happy: { t: 'Every meter above half at bedtime', n: 1, on: 'happyBed' },
+};
+const EVENTS = {
+  sock: { photo: 'sock', title: 'Hey! That is your sock!', text: 'Kirby found one of your socks and is running around with it, wagging her tail. She thinks it is a game.', q: 'What is the best thing to do?', a: ['Trade her a chew toy for the sock', 'Chase her around the house', 'Pull it out of her mouth hard'], why: 'Trading is smart! Chasing teaches her that stealing socks starts a fun game, and pulling can hurt her teeth.' },
+  door: { clip: 'speak', title: 'Ding-dong!', text: 'The doorbell rings and Kirby barks and barks at the door.', q: 'How can you help Kirby calm down?', a: ['Stay calm, say "Quiet," and reward her when she stops', 'Yell louder than she barks', 'Bark back at her'], why: 'Yelling sounds like barking along! Calm voices and rewards for being quiet work best.' },
+  storm: { title: 'Thunder!', text: 'BOOM! A thunderstorm rolls in. Kirby hides under the table with her tail tucked.', q: 'What helps a scared puppy?', a: ['Make her a cozy quiet spot and stay calm nearby', 'Take her outside to see the storm', 'Make loud noises so she gets used to it'], why: 'A tucked tail means scared. A cozy spot and a calm friend help her feel safe.' },
+  grapes: { title: 'Uh-oh!', text: 'Someone dropped grapes on the kitchen floor, and Kirby is sniffing them!', q: 'What should you do?', a: ['Pick them up fast and tell a grown-up', 'Let her have just one', 'Wait and see what happens'], why: 'Grapes can make dogs very sick. A grown-up can call the vet if she ate any.' },
+  muddy: { photo: 'muddy', title: 'Muddy paws!', text: 'Kirby ran through a puddle and now she has muddy paws and a muddy nose!', q: 'What is the best way to clean her up?', a: ['Wipe her paws with a towel', 'Let her run on the couch', 'Spray her with the cold hose'], why: 'A towel at the door keeps mud off the floor. Her Clean meter went down, so a bath or brush will help.', clean: -30 },
+  teddy: { photo: 'teddy', title: 'Chomp chomp!', text: 'Kirby is chewing on everything today, even the couch pillow! Her grown-up teeth are coming in.', q: 'What does a teething puppy need?', a: ['Her own chew toys', 'Your shoes', 'Nothing to chew at all'], why: 'Teething puppies need to chew. Give her a chew toy each time she chews something she should not.' },
+  belly: { photo: 'belly', title: 'Flop!', text: 'Kirby flops onto her back with a relaxed, wiggly body, and wags her tail at you.', q: 'What is she saying?', a: ['I feel safe with you. Belly rub, please?', 'Go away!', 'I am hungry'], why: 'A relaxed, wiggly belly flop with family means she feels safe. Rub gently, and stop if she gets up.' },
+  basket: { photo: 'basket', title: 'Where is Kirby?', text: 'You look everywhere... and find her hiding in the laundry basket full of warm towels!', q: 'Why do puppies like warm, cozy spots?', a: ['They feel safe and snug', 'They want to do laundry', 'They are looking for socks'], why: 'Puppies love warm, snug places. That is why many dogs like a cozy bed or crate of their own.', fun: 15 },
+  squirrel: { clip: 'sniff', title: 'Squirrel!', text: 'On the walk, Kirby spots a squirrel and pulls on her leash.', q: 'What should you do?', a: ['Hold the leash, call her name, and reward her for looking at you', 'Let go of the leash', 'Run after the squirrel too'], why: 'Never let go of the leash! Rewarding her for looking at you teaches her to focus.' },
+  newdog: { title: 'A new friend!', text: 'A neighbor walks by with a fluffy dog. Kirby wiggles all over to say hi.', q: 'What should you do first?', a: ['Ask the owner if the dogs can say hi', 'Let Kirby run right up to the dog', 'Pick up the other dog'], why: 'Always ask first. Not every dog wants to meet new friends, and that is okay!' },
+  tooth: { title: 'A tiny tooth!', text: 'You find a tiny tooth on Kirby\'s bed. She lost a baby tooth! Puppies have 28 baby teeth.', math: true },
+};
+const WALK_PHOTO = { sunny: 'stick', cloudy: 'leaves', rainy: 'raincoat', hot: 'sprinkler', snowy: 'snow' };
+const PHOTO_NAMES = { birthday: 'Birthday girl', leaves: 'Leaf pile', snow: 'First snow', beach: 'Beach day', teddy: 'Teddy snuggles', belly: 'Belly-up nap', stick: 'Biggest stick ever', raincoat: 'Rainy-day raincoat', sock: 'Sock thief', sprinkler: 'Sprinkler jump', muddy: 'Mud monster', basket: 'Laundry hide-and-seek' };
+const WX_CYCLE = ['sunny', 'rainy', 'hot', 'snowy', 'cloudy'];
+function newDay() {
+  const d = S.day;
+  let wx = d <= 5 ? WX_CYCLE[(d - 1) % 5] : pick(['sunny', 'sunny', 'cloudy', 'rainy', 'hot', 'snowy']);
+  let special = d === 1 ? 'home' : d % 7 === 6 ? 'bday' : d % 5 === 0 ? 'show' : d % 4 === 0 ? 'vet' : d % 7 === 0 ? 'lazy' : (wx === 'sunny' && Math.random() < .35) ? 'beach' : null;
+  if (special === 'beach') wx = 'sunny';
+  let pool = Object.keys(GOALS).filter(k => !['vet', 'show2', 'happy'].includes(k) && !(GOALS[k].not || []).includes(wx));
+  if (wx === 'rainy') pool = pool.filter(k => k !== 'walk').concat('tug2');
+  const goals = [];
+  if (special === 'vet') goals.push('vet'); if (special === 'show') goals.push('show2'); if (special === 'lazy') goals.push('nap');
+  if (special === 'bday') goals.push('walk');
+  for (const g of shuffle(pool)) { if (goals.length >= 3) break; if (!goals.includes(g)) goals.push(g); }
+  if (Math.random() < .3 && goals.length === 3) goals[2] = 'happy';
+  let evs = Object.keys(EVENTS).filter(e => !(e === 'muddy' && wx !== 'rainy') && !(e === 'storm' && wx !== 'rainy') && !(e === 'squirrel'));
+  const fresh = evs.filter(e => !EVENTS[e].photo || !S.album.includes(EVENTS[e].photo));
+  const chosen = shuffle(fresh).slice(0, 2); while (chosen.length < 2) { const e = pick(evs); if (!chosen.includes(e)) chosen.push(e); }
+  if (wx === 'rainy' && !chosen.includes('storm') && Math.random() < .5) chosen[1] = 'storm';
+  S.today = { wx, special, goals: goals.map(id => ({ id, p: 0 })), events: chosen.map((id, i) => ({ id, at: i ? R(900, 1050) : R(630, 780), done: false })), squirrel: false, walked: false, vetDone: false };
+  S.t = 480; if (!S.seenWx.includes(wx)) S.seenWx.push(wx);
+  save();
+}
+function bump(on, n = 1) {
+  let newly = 0;
+  for (const g of S.today.goals) { const G = GOALS[g.id]; if (G.on === on && g.p < G.n) { g.p = Math.min(G.n, g.p + n); if (g.p >= G.n) newly++; } }
+  if (newly) { sfx.star(); toast('Goal done!'); }
+  save();
+}
+function toast(t) { think(`<b>${t}</b> ` + pick(['Wag wag!', 'Woo-hoo!', 'You did it!'])); }
+
+/* ---------- side panel ---------- */
+const ACTIONS = [
+  { id: 'feed', name: 'Feed', min: 60, sub: 'Kitchen' }, { id: 'water', name: 'Water', min: 30, sub: 'Kitchen' }, { id: 'walk', name: 'Walk', min: 120, sub: 'Outside' },
+  { id: 'fetch', name: 'Fetch', min: 90, sub: 'Park' }, { id: 'tug', name: 'Tug toy', min: 60, sub: 'Inside' }, { id: 'train', name: 'Train', min: 75, sub: 'Tricks' },
+  { id: 'brush', name: 'Brush', min: 45, sub: 'Grooming' }, { id: 'bath', name: 'Bath', min: 90, sub: 'Grooming' }, { id: 'nap', name: 'Nap', min: 150, sub: 'Rest' },
+];
+function home(msg) {
+  if (mode !== 'idle') loop('idle');
+  chips(); drawNeeds(); think(msg || mood());
+  const T = S.today, late = S.t >= 18 * 60;
+  if (S.t >= 20 * 60) return bedtime();
+  const extra = [];
+  if (T.special === 'vet' && !T.vetDone) extra.push('<button class="pk" id="aVet">Go to the vet</button>');
+  if (T.special === 'beach' && !T.beachDone) extra.push('<button class="pk" id="aBeach">Beach trip!</button>');
+  if (T.special === 'show') extra.push('<button class="pk" id="aShow">Trick show</button>');
+  const low = Object.entries(S.needs).sort((a, b) => a[1] - b[1])[0][0];
+  const hintFor = { food: 'feed', water: 'water', energy: 'nap', fun: 'fetch', clean: 'brush' }[low];
+  $('#side').innerHTML = `<div class="card"><h2>Today's goals</h2><p class="small">${T.special ? esc(SPECIALS[T.special].say) + ' ' : ''}${WX[T.wx].say}</p>
+    <ul class="goals">${T.goals.map(g => { const G = GOALS[g.id]; const d = g.p >= G.n; return `<li class="${d ? 'done' : ''}"><span class="tick">${d ? '&#10003;' : ''}</span><span>${G.t} ${G.n > 1 ? `<small>(${g.p}/${G.n})</small>` : ''}</span></li>`; }).join('')}</ul></div>
+    <div class="card"><h2>What should we do?</h2>${extra.length ? `<div class="row">${extra.join('')}</div>` : ''}
+    <div class="acts">${ACTIONS.map(a => { const off = (a.id === 'fetch' && T.wx === 'rainy') || (a.id === 'nap' && S.needs.energy > 85); return `<button data-a="${a.id}" data-off="${off ? 1 : 0}" ${off ? 'disabled' : ''} class="${a.id === hintFor ? 'hint' : ''}">${a.name}<small>${off ? (a.id === 'fetch' ? 'Too rainy' : 'Not tired') : a.sub}</small></button>`; }).join('')}</div>
+    ${late ? '<div class="row"><button class="tl" id="aBed">Bedtime</button></div>' : ''}</div>`;
+  document.querySelectorAll('.acts button').forEach(b => b.onclick = () => { sfx.tap(); doAction(b.dataset.a); });
+  if ($('#aBed')) $('#aBed').onclick = bedtime;
+  if ($('#aVet')) $('#aVet').onclick = vetVisit;
+  if ($('#aBeach')) $('#aBeach').onclick = beachTrip;
+  if ($('#aShow')) $('#aShow').onclick = trickShow;
+}
+
+/* ---------- questions ---------- */
+function adapt(ok) { if (ok) { S.up++; S.down = 0; if (S.up >= 2 && S.lvl < 4) { S.lvl++; S.up = 0; } } else { S.down++; S.up = 0; if (S.down >= 2 && S.lvl > 1) { S.lvl--; S.down = 0; } } }
+function firstTry(ok) { if (ok) { S.right++; bump('right'); } save(); }
+function panel(title, html) { $('#side').innerHTML = `<div class="card q"><h2>${title}</h2>${html}</div>`; }
+function askChoice(title, html, opts, right, hint, why) {
+  return new Promise(res => {
+    let tries = 0; const o = shuffle(opts);
+    panel(title, html + `<div class="opts">${o.map((x, i) => `<button data-i="${i}">${esc(x)}</button>`).join('')}</div><p id="why"></p>`);
+    document.querySelectorAll('.opts button').forEach(b => b.onclick = () => {
+      if (o[+b.dataset.i] === right) {
+        sfx.yes(); b.classList.add('ok'); document.querySelectorAll('.opts button').forEach(x => x.disabled = true);
+        if (why) $('#why').textContent = why; firstTry(tries === 0);
+        setTimeout(() => res(tries === 0), why ? 2400 : 900);
+      } else { tries++; sfx.no(); b.disabled = true; b.classList.add('shake'); think(hint); const rb = [...document.querySelectorAll('.opts button')].find(x => o[+x.dataset.i] === right); if (rb) rb.classList.add('show'); $('#why').textContent = `The answer is "${right}". ${why || 'Tap it to keep going.'}`; }
+    });
+  });
+}
+function askNumber(title, Q) {
+  return new Promise(res => {
+    let val = '', tries = 0;
+    panel(title, `<p>${Q.text}</p><div class="row"><span class="ans" id="ab">&nbsp;</span><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button data-n="x" aria-label="Erase">&#9003;</button><button data-n="0">0</button><button data-n="ok" class="tl">Check</button></div></div>`);
+    const check = () => {
+      if (+val === Q.ans) { sfx.yes(); $('#ab').classList.add('ok'); document.querySelectorAll('.pad button').forEach(x => x.disabled = true); firstTry(tries === 0); adapt(tries === 0); setTimeout(() => res(tries === 0), 900); }
+      else { tries++; sfx.no(); $('#ab').classList.remove('shake'); void $('#ab').offsetWidth; $('#ab').classList.add('shake'); think(tries >= 2 ? `The answer is ${Q.ans}. ${Q.hint} Type ${Q.ans} to keep going.` : 'Hmm, not quite. ' + Q.hint); }
+    };
+    document.querySelectorAll('.pad button').forEach(b => b.onclick = () => { const n = b.dataset.n; if (n === 'x') val = val.slice(0, -1); else if (n === 'ok') { if (val) check(); return; } else if (val.length < 3) val += n; $('#ab').innerHTML = val || '&nbsp;'; });
+    keyH = e => { if (/^[0-9]$/.test(e.key) && val.length < 3) { val += e.key; $('#ab').textContent = val; } else if (e.key === 'Backspace') { val = val.slice(0, -1); $('#ab').innerHTML = val || '&nbsp;'; } else if (e.key === 'Enter' && val) check(); };
+  }).finally(() => { keyH = null; });
+}
+let keyH = null; document.addEventListener('keydown', e => keyH && keyH(e));
+function askMath(theme) { const Q = mathQ(theme, S.lvl); return Q.kind === 'choice' ? askChoice('Puppy math', (Q.clock ? clockSvg(...Q.clock) : '') + `<p>${Q.text}</p>`, Q.opts, Q.ans, Q.hint) : askNumber('Puppy math', Q.kind === 'tap' ? { ...Q, text: Q.text.replace('Tap the scoop to put the whole day\'s food in her bowl!', 'How many scoops is that in all?') } : Q); }
+function askFact(list) {
+  const pool = list || FACTS.map((_, i) => i); const unread = pool.filter(i => !S.facts.includes(i)); const ix = unread.length ? unread[0] : pick(pool); const F = FACTS[ix];
+  if (!S.facts.includes(ix)) S.facts.push(ix); bump('fact');
+  return askChoice('Dog fact', `<div class="tip"><b>${F.t}.</b> ${F.p}</div><p>${F.q}</p>`, F.a, F.a[0], 'Look back at the fact. The answer is hiding in there!');
+}
+function askTF() { const [t, v, why] = pick(TF); return askChoice('True or not?', `<div class="tip" style="font-size:22px">${esc(t)}</div>`, ['True!', 'Not true!'], v ? 'True!' : 'Not true!', 'Think about the dog facts you know. Try the other one!', why); }
+function askRhyme() { const [w, r, a, b] = pick(RHYMES); return askChoice('Rhyme time', `<p>Kirby wants a word that rhymes with...</p><div class="tip" style="font-size:34px;font-weight:900;text-align:center">${w}</div>`, [r, a, b], r, 'Say the words out loud. Which one ends with the same sound?'); }
+function askTalk() { const [d, r, a, b, why] = pick(TALK); return askChoice('Dog talk', `<div class="tip">${esc(d)}</div><p>What is the dog saying?</p>`, [r, a, b], r, 'Look at the clues: tail, ears and body.', why); }
+function askSpell() {
+  const [word, clue] = pick(WORDS);
+  return new Promise(res => {
+    let n = 0, tries = 0;
+    const extra = word.length > 4 ? shuffle('ABDEGHIKLMNOPRSTUW'.split('').filter(c => !word.includes(c))).slice(0, 2) : [];
+    let tiles = shuffle([...word.split(''), ...extra]); if (tiles.join('') === word) tiles.reverse();
+    panel('Spell it!', `<div class="tip">${esc(clue)}</div><div class="slots">${word.split('').map(() => '<span></span>').join('')}</div><div class="tiles">${tiles.map((c, i) => `<button data-i="${i}">${c}</button>`).join('')}</div>`);
+    document.querySelectorAll('.tiles button').forEach(b => b.onclick = () => {
+      if (tiles[+b.dataset.i] === word[n]) { document.querySelectorAll('.slots span')[n].textContent = word[n]; n++; b.style.visibility = 'hidden'; sfx.tap(); if (n === word.length) { sfx.yes(); firstTry(tries === 0); setTimeout(() => res(tries === 0), 900); } }
+      else { tries++; sfx.no(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); think(n ? `So far: ${word.slice(0, n)}. Say it slowly. What sound comes next?` : 'What sound does the word start with?'); if (tries >= 2) { const nb = [...document.querySelectorAll('.tiles button')].find(x => x.style.visibility !== 'hidden' && tiles[+x.dataset.i] === word[n]); if (nb) nb.classList.add('show'); think(`The word is ${word}. The next letter is ${word[n]}.`); } }
+    });
+  });
+}
+function askOrder(title, intro, steps) {
+  return new Promise(res => {
+    let n = 0, tries = 0; const o = shuffle(steps.map((t, i) => ({ t, i })));
+    panel(title, `<div class="tip">${intro}</div><p>Tap the steps in order.</p><div class="opts">${o.map(x => `<button data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div>`);
+    document.querySelectorAll('.opts button').forEach(b => b.onclick = () => {
+      if (+b.dataset.i === n) { n++; b.disabled = true; b.classList.add('ok'); b.textContent = n + '. ' + b.textContent; sfx.tap(); if (n === steps.length) { sfx.yes(); firstTry(tries === 0); setTimeout(() => res(tries === 0), 900); } }
+      else { tries++; sfx.no(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); think(`Hmm, that step comes later! The next step is: ${steps[n]}`); const nb = [...document.querySelectorAll('.opts button')].find(x => +x.dataset.i === n); if (nb) nb.classList.add('show'); }
+    });
+  });
+}
+
+/* ---------- actions ---------- */
+async function doAction(id) {
+  if (busy) return;
+  const A = ACTIONS.find(a => a.id === id), T = S.today, n = S.needs;
+  if (id === 'feed') {
+    if (n.food > 85) { think('I am full! (Labs will eat even when full. That is why we measure!)'); return; }
+    await askMath('breakfast'); await clip('eat'); n.food = clamp(n.food + 50); bump('feed');
+  } else if (id === 'water') {
+    if (Math.random() < .5) await askFact([14, 6, 18, 19]); await clip('drink'); n.water = 100; bump('water');
+  } else if (id === 'walk') {
+    if (T.wx === 'rainy' || T.wx === 'snowy' || Math.random() < .5) await askFact([3, 4, 8, 21, 22, 28, 30, 36, 23, 9]); else await askTalk();
+    if (!T.squirrel && Math.random() < .5) { T.squirrel = true; await runEvent('squirrel'); }
+    else await clip('sniff');
+    n.fun = clamp(n.fun + 25); n.energy = clamp(n.energy - 12); n.clean = clamp(n.clean - (T.wx === 'rainy' ? 30 : 10)); bump('walk');
+    const ph = WALK_PHOTO[T.wx]; if (ph && !T.walked) { T.walked = true; await photoMoment(ph, { stick: 'Kirby found the BIGGEST stick in the whole forest!', leaves: 'Kirby jumped into a giant pile of leaves!', raincoat: 'Kirby splashes in puddles in her yellow raincoat!', sprinkler: 'It is so hot that Kirby jumps through the sprinkler!', snow: 'Kirby sees snow for the very first time! Snowflakes on her nose!' }[ph]); }
+  } else if (id === 'fetch') {
+    await askTF(); await clip('fetch'); n.fun = clamp(n.fun + 35); n.energy = clamp(n.energy - 15); n.water = clamp(n.water - 10); bump('fetch');
+  } else if (id === 'tug') {
+    await askRhyme(); await clip('tug'); n.fun = clamp(n.fun + 25); n.energy = clamp(n.energy - 8); bump('tug');
+  } else if (id === 'train') { return trainPick(); }
+  else if (id === 'brush') {
+    await askSpell(); await clip('brush'); n.clean = clamp(n.clean + 20); n.fun = clamp(n.fun + 5); bump('brush');
+  } else if (id === 'bath') {
+    await askOrder('Bath time', 'First, fill the tub with <b>warm</b> water, not hot. Next, wet Kirby\'s fur and rub in <b>dog</b> shampoo. Then rinse off every bubble. Last, dry her with a big fluffy towel.', BATH);
+    await clip('shake'); n.clean = 100; n.fun = clamp(n.fun - 5); bump('bath');
+  } else if (id === 'nap') {
+    await clip('sleep'); n.energy = clamp(n.energy + 55); bump('nap');
+  }
+  passTime(A.min); save(); await afterAction();
+}
+async function afterAction() {
+  const T = S.today, ev = T.events.find(e => !e.done && S.t >= e.at);
+  if (ev) { ev.done = true; save(); await runEvent(ev.id); }
+  home();
+}
+async function photoMoment(id, text) {
+  const fresh = !S.album.includes(id); if (fresh) S.album.push(id); save();
+  showPhoto(id); think(text);
+  await new Promise(res => {
+    $('#ev').innerHTML = `<div class="card"><h3>${fresh ? 'New photo for your album!' : esc(PHOTO_NAMES[id])}</h3><p>${esc(text)}</p><button class="pk" id="evOk">${fresh ? 'Save it!' : 'Aww!'}</button></div>`;
+    $('#ev').classList.add('show'); if (fresh) sfx.star(); $('#evOk').focus();
+    $('#evOk').onclick = () => { $('#ev').classList.remove('show'); res(); };
+  });
+  loop('idle');
+}
+async function runEvent(id) {
+  const E = EVENTS[id];
+  if (E.photo) showPhoto(E.photo); else if (E.clip) clip(E.clip);
+  think(E.title);
+  await new Promise(r => { $('#ev').innerHTML = `<div class="card"><h3>${E.title}</h3><p>${esc(E.text)}</p><button class="pk" id="evOk">What do I do?</button></div>`; $('#ev').classList.add('show'); $('#evOk').onclick = () => { $('#ev').classList.remove('show'); r(); }; });
+  if (E.math) {
+    const lost = R(1, 4) + 1; await askNumber('Tooth math', { text: `Kirby had 28 baby teeth. Now she has lost ${lost} of them. How many baby teeth does she still have?`, ans: 28 - lost, hint: `Start at 28 and count back ${lost}.` });
+  } else await askChoice(E.title, `<p>${E.q}</p>`, E.a, E.a[0], 'Think about what would keep Kirby safe and happy.', E.why);
+  if (E.clean) S.needs.clean = clamp(S.needs.clean + E.clean); if (E.fun) S.needs.fun = clamp(S.needs.fun + E.fun);
+  if (E.photo && !S.album.includes(E.photo)) { S.album.push(E.photo); sfx.star(); think(`New photo for your album: ${PHOTO_NAMES[E.photo]}!`); }
+  save(); while (busy) await new Promise(r => setTimeout(r, 200));
+  loop('idle');
+}
+
+/* ---------- training ---------- */
+const TRICKS = {
+  paw: { name: 'Paw', tips: [
+    ['To teach Paw, hold a treat in your closed hand near the floor. When Kirby lifts her paw to touch your hand, say "Yes!" and give her the treat.', 'When does Kirby get the treat?', ['When she lifts her paw', 'Before she does anything', 'When she barks']],
+    ['Puppies learn best when training is short and fun, about five minutes at a time.', 'How long should puppy training be?', ['Short, about five minutes', 'Two whole hours', 'All day long']],
+    ['Use the same word every time, like "Paw!" If you keep changing the word, Kirby gets confused.', 'Why use the same word every time?', ['So Kirby does not get confused', 'So she gets bored', 'So she barks more']]] },
+  spin: { name: 'Spin', tips: [
+    ['Hold a treat by Kirby\'s nose and slowly move it in a big circle. Her nose follows the treat, and her whole body goes around!', 'What does Kirby follow to spin?', ['The treat by her nose', 'Her own tail', 'A ball']],
+    ['When Kirby finishes the circle, say "Yes!" and give the treat right away. Fast rewards help her know what she did right.', 'Why give the treat right away?', ['It helps her know what she did right', 'It makes her sleepy', 'So she spins forever']],
+    ['Little by little, use less treat and more hand signal. Just draw a circle in the air with your finger!', 'What hand signal means Spin?', ['Drawing a circle in the air', 'Clapping two times', 'Pointing at the door']]] },
+  down: { name: 'Down', tips: [
+    ['Ask Kirby to sit. Then slowly lower a treat from her nose to the floor. As her nose follows it down, she lies down!', 'Where do you move the treat?', ['From her nose down to the floor', 'Up over her head', 'Behind your back']],
+    ['Never push a puppy down. Kind, patient training builds trust, and Kirby will want to learn even more.', 'What builds trust when you train?', ['Being kind and patient', 'Pushing her down', 'Yelling the word']],
+    ['If Kirby gets up too soon, that is okay! Just start again. Every practice helps her learn.', 'What should you do if Kirby gets up too soon?', ['Just start again', 'Give up forever', 'Skip her dinner']]] },
+  speak: { name: 'Speak', tips: [
+    ['Wait for Kirby to bark on her own, like when she is excited. Right when she barks, say "Speak!" and give a treat.', 'When do you say "Speak!"?', ['Right when she barks', 'While she is sleeping', 'After dinner']],
+    ['Teach "Quiet" too! When Kirby stops barking, say "Quiet" and reward her. Now she can start AND stop.', 'What is the "Quiet" command for?', ['Teaching her to stop barking', 'Teaching her to dig', 'Teaching her to swim']],
+    ['Only reward barks that you asked for. That way Kirby will not bark all day long for treats!', 'Why only reward barks you asked for?', ['So she does not bark all day', 'So she barks louder', 'So she eats less']]] },
+};
+const starStr = n => '&#9733;'.repeat(n) + '&#9734;'.repeat(3 - n);
+function trainPick() {
+  panel('Which trick?', `<p class="small">3 stars means Kirby learned it! Any trick with a star can go in the trick show.</p><div class="opts">${Object.entries(TRICKS).map(([k, t]) => `<button data-k="${k}">${t.name} <span class="stars">${starStr(S.tricks[k])}</span></button>`).join('')}<button id="tBack">Back</button></div>`);
+  document.querySelectorAll('.opts button[data-k]').forEach(b => b.onclick = () => trainTrick(b.dataset.k));
+  $('#tBack').onclick = () => home();
+}
+async function trainTrick(k) {
+  const T = TRICKS[k], i = S.tipIx[k] % 3, [tip, q, a] = T.tips[i];
+  think('Ooh, are those treats? I am READY!');
+  const ok = await askChoice(`Teach ${T.name}`, `<div class="tip">${tip}</div><p>${q}</p>`, a, a[0], 'Read the training tip again. You can do it!');
+  S.tipIx[k]++; await clip(k);
+  const was = S.tricks[k]; S.tricks[k] = Math.min(3, was + 1); bump('train');
+  passTime(75); save();
+  if (was < 3 && S.tricks[k] === 3) { sfx.star(); think(`Kirby learned ${T.name}! She can do it in the trick show now!`); }
+  else think(ok ? 'I did it! Did you see? Did you SEE?' : 'Practice makes paw-fect!');
+  await afterAction();
+}
+async function trickShow() {
+  const learned = Object.keys(TRICKS).filter(k => S.tricks[k] >= 1), cmds = { paw: ['Shake hands, Kirby!', 'Can I have your paw?', 'Give me five!'], spin: ['Go round and round!', 'Turn in a circle!', 'Spin, Kirby, spin!'], down: ['Lie down on your tummy.', 'Down, please.', 'Get low, Kirby!'], speak: ['Use your voice!', 'Can you say woof?', 'Speak, Kirby!'] };
+  if (!learned.length) { think('I do not know any tricks yet! Practice one with the Train button first, then come back for the show.'); return; }
+  const k = pick(learned), cmd = pick(cmds[k]);
+  await askChoice('Trick show!', `<p>Your family shouts:</p><div class="tip" style="font-size:24px;font-weight:900">"${cmd}"</div><p>Which trick should Kirby do?</p>`, learned.length > 1 ? learned.map(x => TRICKS[x].name) : Object.keys(TRICKS).map(x => TRICKS[x].name), TRICKS[k].name, 'Read the words carefully. Which trick matches?');
+  await clip(k); bump('show'); S.needs.fun = clamp(S.needs.fun + 10); save();
+  think('The family is clapping! I am a STAR!'); home(mood());
+}
+async function vetVisit() {
+  const T = S.today; T.vetDone = true; think('The vet smells like other dogs. Interesting!');
+  await askFact([10, 15, 17, 18, 29, 33]); await askMath('vet');
+  await clip('happy'); bump('vet'); passTime(90); save(); think('The vet says I am healthy and growing big!'); await afterAction();
+}
+async function beachTrip() {
+  S.today.beachDone = true; passTime(120); S.needs.fun = 100; S.needs.clean = clamp(S.needs.clean - 30); save();
+  await askFact([0, 24, 31]); await photoMoment('beach', 'Kirby sees the ocean! Labs love water, so she splashes right in.'); await afterAction();
+}
+
+/* ---------- day start and end ---------- */
+async function morning() {
+  if (!S.today) newDay();
+  chips(); drawNeeds(); loop('sleep'); think('Zzz...');
+  const T = S.today, sp = T.special;
+  panel(`Good morning! Day ${S.day}`, `<p>${sp ? `<b>${SPECIALS[sp].name}</b> ${esc(SPECIALS[sp].say)}` : ''}</p><p>Weather: <b>${WX[T.wx].name}</b>. ${WX[T.wx].say}</p><button class="pk" id="wake">Wake up Kirby</button>`);
+  $('#wake').onclick = async () => {
+    if (sp === 'bday' && !S.album.includes('birthday')) { await clip('happy'); await photoMoment('birthday', 'Happy birthday, Kirby! She gets a dog-safe cake and a party hat.'); }
+    else await clip('happy');
+    loop('idle'); home(sp === 'home' ? 'Hi! Is this my new home? It smells AMAZING!' : mood());
+  };
+}
+async function bedtime() {
+  const T = S.today, done = T.goals.filter(g => g.p >= GOALS[g.id].n);
+  if (Object.values(S.needs).every(v => v >= 50)) bump('happyBed');
+  await askMath('clock');
+  await clip('sleep'); loop('sleep'); think('Zzz... best day... zzz');
+  const got = T.goals.filter(g => g.p >= GOALS[g.id].n).length; S.stars += got;
+  panel(`Day ${S.day} is done!`, `<p>Goals finished: <span class="stars">${'&#9733;'.repeat(got)}${'&#9734;'.repeat(3 - got)}</span></p><p>Photos in your album: <b>${S.album.length} of ${Object.keys(PHOTO_NAMES).length}</b><br>Tricks learned: <b>${Object.values(S.tricks).filter(v => v >= 3).length} of 4</b></p><p class="small">Tomorrow brings new weather, new goals and new surprises!</p><button class="pk" id="next">Start Day ${S.day + 1}</button>`);
+  S.day++; S.today = null; S.needs = { food: 55, water: 65, energy: 100, fun: 60, clean: clamp(S.needs.clean - 5) }; save();
+  $('#next').onclick = morning;
+}
+function startScreen() {
+  showStill('home'); loop('idle'); chips(); drawNeeds();
+  if (!S.owner) {
+    think('Hi! I am Kirby! Are you my new best friend?');
+    panel('Meet Kirby!', `<p>Kirby is a yellow Lab puppy, and she is <b>your</b> dog! Feed her, play with her, teach her tricks, and fill her photo album.</p><form id="f"><label for="nm">What is your name?</label><div class="row"><input id="nm" maxlength="20" autocomplete="off" style="font:inherit;font-size:24px;padding:8px 12px;border-radius:12px;border:2px solid #e2d2bd;max-width:260px"><button class="pk">Let's go!</button></div></form>`);
+    $('#f').onsubmit = e => { e.preventDefault(); const v = $('#nm').value.trim(); if (!v) return; S.owner = v.slice(0, 20); save(); startScreen(); };
+    $('#nm').focus(); return;
+  }
+  think(`${esc(S.owner)}! You came back! Wag wag wag!`);
+  panel(`Welcome back, ${esc(S.owner)}!`, `<p>Day ${S.day} with Kirby.${S.stars ? ` You have earned <b>${S.stars}</b> goal stars so far.` : ''}</p><button class="pk" id="go">${S.today ? 'Keep playing' : 'Start the day'}</button>`);
+  $('#go').onclick = () => S.today ? home() : morning();
+}
+
+/* ---------- album, tricks, grown-ups ---------- */
+function modal(html) { $('#modal').innerHTML = `<div class="modal"><div class="card">${html}<div class="row"><button class="pk" id="mX">Close</button></div></div></div>`; $('#mX').onclick = () => $('#modal').innerHTML = ''; $('#mX').focus(); }
+$('#bAlbum').onclick = () => modal(`<h2>Kirby's photo album</h2><p class="small">${S.album.length} of ${Object.keys(PHOTO_NAMES).length} photos. Walks in different weather, surprises and special days add new photos!</p><div class="album">${Object.entries(PHOTO_NAMES).map(([k, n]) => S.album.includes(k) ? `<figure><img src="img/a-${k}.jpg" alt="${n}"><figcaption>${n}</figcaption></figure>` : `<figure><div class="lock">?</div><figcaption>Not found yet</figcaption></figure>`).join('')}</div>`);
+$('#bTricks').onclick = () => modal(`<h2>Kirby's tricks</h2><p class="small">Practice with the Train button. 3 stars means she learned it!</p>${Object.entries(TRICKS).map(([k, t]) => `<p><b>${t.name}</b> <span class="stars">${starStr(S.tricks[k])}</span>${S.tricks[k] >= 1 && !busy ? ` <button class="tl" data-show="${k}" style="padding:4px 14px">Show me!</button>` : ''}</p>`).join('')}`);
+document.addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.show; if (k && !busy) { $('#modal').innerHTML = ''; clip(k).then(() => loop(mode === 'sleep' ? 'sleep' : 'idle')); } });
+$('#bSound').onclick = () => { S.sound = !S.sound; save(); $('#bSound').textContent = 'Sound: ' + (S.sound ? 'on' : 'off'); $('#bSound').setAttribute('aria-pressed', S.sound); vB.muted = !S.sound; };
+$('#bAdult').onclick = () => {
+  modal(`<h2>For grown-ups</h2><p>Days played: <b>${S.day - 1}</b> &middot; Goal stars: <b>${S.stars}</b> &middot; First-try answers: <b>${S.right}</b><br>Dog facts read: <b>${S.facts.length} of ${FACTS.length}</b> &middot; Math level: <b>${S.lvl} of 4</b><br>Tricks learned: <b>${Object.values(S.tricks).filter(v => v >= 3).length} of 4</b> &middot; Photos: <b>${S.album.length} of 12</b></p>
+  <p class="small">Each care action asks one short question: math when feeding and at the vet, dog facts on walks and with water, true-or-not during fetch, rhymes during tug, spelling while brushing, steps for baths, training tips for tricks, and clock reading at bedtime. Math moves up after two first-try answers in a row and down after two misses. Progress is saved in this browser only.</p><button id="rs">Start over</button>`);
+  $('#rs').onclick = () => { $('#rs').outerHTML = '<button class="pk" id="rs2">Yes, erase everything</button>'; $('#rs2').onclick = () => { S = JSON.parse(JSON.stringify(FRESH)); save(); $('#modal').innerHTML = ''; startScreen(); }; };
+};
+$('#bSound').textContent = 'Sound: ' + (S.sound ? 'on' : 'off');
+startScreen();
+}
+</script>
+</body>
+</html>

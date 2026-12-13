@@ -12,6 +12,7 @@ Learning games for kids, each one a self-contained web page. Built for tablets: 
 | Division Dash | Division facts 1–12 and word problems | [/division-dash/](https://andersonian.github.io/educational-game-shelf/division-dash/) |
 | Remainder Rumble | Interpreting remainders in division word problems | [/remainder-rumble/](https://andersonian.github.io/educational-game-shelf/remainder-rumble/) |
 | Kirby's Puppy Days | Reading, dog facts and 2nd-grade math | [/kirbys-puppy-days/](https://andersonian.github.io/educational-game-shelf/kirbys-puppy-days/) |
+| Kirby: My Puppy | Reading, dog facts, dog care and 2nd-grade math, with a real-looking puppy | [/kirby-my-puppy/](https://andersonian.github.io/educational-game-shelf/kirby-my-puppy/) |
 | Gario's Rainbow Run | Math word problems in a platformer | [/gario-rainbow-run/](https://andersonian.github.io/educational-game-shelf/gario-rainbow-run/) |
 | Gario's Silly Super Run | Just for fun: a 10-level platformer | [/gario-silly-super-run/](https://andersonian.github.io/educational-game-shelf/gario-silly-super-run/) |
 | Critter Quest | Just for fun: a critter-catching adventure | [/critter-quest/](https://andersonian.github.io/educational-game-shelf/critter-quest/) |
