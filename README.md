@@ -2,6 +2,8 @@
 
 Learning games for kids, each one a self-contained web page. Built for tablets: big buttons, no sign-up, progress saved in the browser.
 
+> **About these games:** every game here was made with AI (Claude). Each one turns a kid's homework worksheet (addition facts, division, remainders, reading) into a game, so practice feels like play. The code and the art were AI-generated, then played, checked and edited by a parent before going up.
+
 **Play:** https://andersonian.github.io/educational-game-shelf/
 
 | Game | What it practices | Play |
