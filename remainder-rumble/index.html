@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Remainder Rumble</title>
-<meta name="claude:search" content="A monster-swarm survival game in the style of Blooket and Vampire Survivors where you level up by answering division word problems about interpreting remainders. Pick a blocky animal hero, dodge growing waves of slimes, bats, robots, ghosts, golems and dragonlings, and fight bosses. Correct answers unlock Common, Rare, Epic and Legendary upgrade cards. Bright cartoon arena with chunky buttons.">
+<meta name="claude:search" content="A monster-swarm survival game in the style of Blooket and Vampire Survivors where you level up by answering division word problems about interpreting remainders. Pick a blocky animal hero, dodge growing waves of slimes, bats, robots, ghosts, golems and dragonlings, fight bosses, and open mystery boxes by answering questions. Correct answers unlock Common, Rare, Epic and Legendary upgrade cards. Bright cartoon arena with chunky buttons.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--blue:#1e88ff;--blueD:#0b5bb5;--acc:#ffcf3f;--ink:#1d1b33;--com:#aeb8c4;--rare:#3d8bff;--epic:#b25cff;--leg:#ffb21e}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#1b3a2a;color:#fff;font:16px/1.4 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b3a2a;color:#fff;font:18px/1.4 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.ti,.btn{font-family:'Titan One',system-ui,sans-serif;font-weight:400;letter-spacing:.3px}
 .hide{display:none!important}
 .ov{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));background:rgba(8,16,28,.72);overflow-y:auto;touch-action:pan-y}
-.btn{font-size:20px;color:#fff;background:var(--blue);border:0;border-radius:14px;padding:12px 26px;box-shadow:0 5px 0 var(--blueD);min-height:50px;cursor:pointer}
+.btn{font-size:20px;color:#fff;background:var(--blue);border:0;border-radius:14px;padding:12px 28px;box-shadow:0 5px 0 var(--blueD);min-height:58px;cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--blueD)}
 .btn.y{background:var(--acc);color:var(--ink);box-shadow:0 5px 0 #c99700}
 .btn.g{background:#7a8396;box-shadow:0 5px 0 #4d5466}
@@ -36,7 +36,8 @@ h1,h2,h3,.ti,.btn{font-family:'Titan One',system-ui,sans-serif;font-weight:400;l
 #hpF{background:linear-gradient(#ff6b6b,#e23b3b)}#xpF{background:linear-gradient(#64d2ff,#1e88ff)}
 #hud .stats{margin-top:6px;display:flex;justify-content:space-between;align-items:center;font-family:'Titan One',sans-serif;font-size:18px;text-shadow:0 2px 0 rgba(0,0,0,.5)}
 #time{font-size:26px}
-#pauseB{pointer-events:auto;width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.92);color:var(--ink);font:22px 'Titan One';box-shadow:0 4px 0 #9aa3b5}
+#pauseB{pointer-events:auto;width:56px;height:56px;border-radius:12px;border:0;background:rgba(255,255,255,.92);color:var(--ink);font:22px 'Titan One';box-shadow:0 4px 0 #9aa3b5}
+#buffs{text-align:center;font-family:'Titan One',sans-serif;font-size:16px;color:#bfe9ff;text-shadow:0 2px 0 rgba(0,0,0,.6);min-height:20px}
 #bossWrap{margin:8px auto 0;max-width:520px}
 #bossName{text-align:center;font-family:'Titan One';font-size:16px;color:#ffd5d5;text-shadow:0 2px 0 #000}
 #bossF{background:linear-gradient(#c084fc,#7c3aed)}
@@ -49,6 +50,7 @@ h1,h2,h3,.ti,.btn{font-family:'Titan One',system-ui,sans-serif;font-weight:400;l
   <div class="row"><div class="bar"><i id="hpF"></i><b id="hpT"></b></div><button id="pauseB" aria-label="Pause">II</button></div>
   <div class="row" style="margin-top:6px"><div class="bar"><i id="xpF"></i><b id="xpT"></b></div></div>
   <div class="stats"><span id="kills">0 KOs</span><span id="time">0:00</span><span id="streakH">Streak 0</span></div>
+  <div id="buffs"></div>
   <div id="bossWrap" class="hide"><div id="bossName"></div><div class="bar" style="height:14px"><i id="bossF"></i></div></div>
 </div>
 <div id="banner"></div>
@@ -64,12 +66,12 @@ h1,h2,h3,.ti,.btn{font-family:'Titan One',system-ui,sans-serif;font-weight:400;l
 .hero{border:0;font:inherit;background:#f1f4fa;border-radius:14px;padding:8px 4px 8px;cursor:pointer;box-shadow:0 4px 0 #ccd3e0;color:var(--ink);position:relative;border-top:6px solid var(--rc)}
 .hero canvas{width:64px;height:64px;max-width:100%;display:block;margin:0 auto}
 .hero .nm{font-family:'Titan One';font-size:15px}
-.hero .rr{font-size:12px;font-weight:900;color:var(--rc)}
+.hero .rr{font-size:14px;font-weight:900;color:var(--rc)}
 .hero.sel{outline:4px solid var(--blue);background:#e3f0ff}
 .hero.lock canvas{filter:brightness(0) opacity(.35)}
-.hero .cost{font-size:12px;font-weight:900;color:#a0730b}
+.hero .cost{font-size:14px;font-weight:900;color:#a0730b}
 #perk{min-height:44px;font-weight:800;color:#3b4258;margin-bottom:12px}
-.how{margin-top:16px;text-align:left;background:#f1f4fa;border-radius:14px;padding:12px 14px;font-weight:700;color:#3b4258;font-size:15px}
+.how{margin-top:16px;text-align:left;background:#f1f4fa;border-radius:14px;padding:12px 14px;font-weight:700;color:#3b4258;font-size:18px}
 .how h3{margin:0 0 6px;font-size:17px;color:var(--ink)}
 .how ul{margin:0;padding-left:18px}
 .rar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -89,6 +91,7 @@ h1,h2,h3,.ti,.btn{font-family:'Titan One',system-ui,sans-serif;font-weight:400;l
         <li>Move with WASD, the arrow keys, or drag anywhere on the screen. Your hero attacks on its own.</li>
         <li>Collect gems to level up. Every level up asks a remainder question.</li>
         <li>Get it right to choose an upgrade card. Answer streaks raise your odds of better rarities.</li>
+        <li>Glowing mystery boxes pop up on the map. Touch one and answer its question to open it: frost clouds, frenzy, super stars, confetti poppers and more. Miss it, and the box waits for you to try again.</li>
         <li>New monsters show up and get stronger over time. A boss arrives every 80 seconds and drops a treasure chest.</li>
         <li>Earn tokens for correct answers, bosses, and survival time. Use them to unlock heroes.</li>
       </ul>
@@ -102,12 +105,12 @@ h1,h2,h3,.ti,.btn{font-family:'Titan One',system-ui,sans-serif;font-weight:400;l
 .qh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .qh h2{margin:0;font-size:28px;color:var(--blue)}
 .qh span{font-weight:900;color:#a0730b}
-#qText{font-size:18px;font-weight:800;margin:12px 0 14px;line-height:1.45}
+#qText{font-size:20px;font-weight:800;margin:12px 0 14px;line-height:1.45}
 #qOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.opt{font:800 16px/1.25 Nunito,sans-serif;color:#fff;border:0;border-radius:14px;padding:14px 10px;min-height:64px;cursor:pointer;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.opt{font:800 18px/1.25 Nunito,sans-serif;color:#fff;border:0;border-radius:14px;padding:14px 10px;min-height:72px;cursor:pointer;text-shadow:0 1px 0 rgba(0,0,0,.3)}
 .opt:nth-child(1){background:#ffa31a;box-shadow:0 5px 0 #c27400}.opt:nth-child(2){background:#1e88ff;box-shadow:0 5px 0 #0b5bb5}
 .opt:nth-child(3){background:#22c55e;box-shadow:0 5px 0 #15803d}.opt:nth-child(4){background:#ef4444;box-shadow:0 5px 0 #b91c1c}
-.opt:disabled{opacity:.35}.opt.ok{opacity:1;outline:5px solid #16a34a;outline-offset:2px}.opt.bad{opacity:1;outline:5px solid #111;outline-offset:2px}
+.opt:disabled{opacity:.35}.opt:focus-visible,.card:focus-visible,.hero:focus-visible{outline:4px solid #1d1b33;outline-offset:3px}.opt.ok{opacity:1;outline:5px solid #16a34a;outline-offset:2px}.opt.bad{opacity:1;outline:5px solid #111;outline-offset:2px}
 #qFb{margin-top:16px;border-radius:14px;padding:12px 14px;font-weight:800}
 #qFb.ok{background:#dcfce7;color:#14532d}#qFb.bad{background:#fee2e2;color:#7f1d1d}
 #qFb h3{margin:0 0 4px;font-size:22px}
@@ -132,7 +135,7 @@ h1,h2,h3,.ti,.btn{font-family:'Titan One',system-ui,sans-serif;font-weight:400;l
 .card .rb{background:var(--rc);color:#fff;font-family:'Titan One';font-size:17px;padding:7px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
 .card canvas{width:72px;height:72px;margin:12px auto 4px;display:block;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 30%,#fff),#fff 70%);border-radius:50%}
 .card .cn{font-family:'Titan One';font-size:19px;padding:0 10px}
-.card .cd{font-weight:800;color:#4a5370;padding:4px 12px 0;font-size:15px}
+.card .cd{font-weight:800;color:#4a5370;padding:4px 12px 0;font-size:18px}
 .card.legendary{animation:pop .45s backwards,glow 1.4s ease-in-out infinite alternate}
 @keyframes pop{0%{transform:scale(.3) rotateY(90deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes glow{from{box-shadow:0 7px 0 var(--rd),0 0 8px #ffd66b}to{box-shadow:0 7px 0 var(--rd),0 0 34px #ffd66b}}
@@ -165,7 +168,7 @@ h1,h2,h3,.ti,.btn{font-family:'Titan One',system-ui,sans-serif;font-weight:400;l
 </div>
 <div id="over" class="ov hide">
   <div class="panel">
-    <h2 id="oTitle">Knocked out!</h2>
+    <h2 id="oTitle">Out of hearts!</h2>
     <div class="big" id="oStats"></div>
     <div class="btns"><button class="btn y" id="againB">Play again</button><button class="btn g" id="menuB">Menu</button></div>
   </div>
@@ -182,7 +185,10 @@ const TAU=Math.PI*2,rand=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rand(
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const d2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-const store={get(k,d){try{const v=localStorage.getItem('rr_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('rr_'+k,JSON.stringify(v))}catch(e){}}};
+const SAVE_KEY='remainder-rumble-save';
+let save={};try{save=JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){save={}}
+if(!Object.keys(save).length){try{for(const k of ['tokens','unlocked','best','hero']){const v=localStorage.getItem('rr_'+k);if(v!=null)save[k]=JSON.parse(v)}}catch(e){}}
+const store={get(k,d){return save[k]==null?d:save[k]},set(k,v){save[k]=v;try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}};
 let tokens=store.get('tokens',0),unlocked=store.get('unlocked',['chick']),best=store.get('best',0),heroSel=store.get('hero','chick');
 
 /* ---------- rarities ---------- */
@@ -190,6 +196,7 @@ const RAR={common:{n:'Common',c:'#aeb8c4',d:'#7f8a98',m:1},rare:{n:'Rare',c:'#3d
 function rollRarity(b){const w=[['common',Math.max(12,58-b*9)],['rare',28],['epic',10+b*4],['legendary',2.5+b*2.5]];let s=w.reduce((a,x)=>a+x[1],0),r=Math.random()*s;for(const[k,v]of w){if((r-=v)<0)return k}return 'common'}
 
 /* ---------- questions (from the Interpret Remainders lesson) ---------- */
+// type: up = round the quotient up, down = drop the remainder, rem = the remainder is the answer
 const CTX=[
 {type:'up',items:'students',group:'vans',one:'van',orig:[57,5],
  set:(n,k)=>`There are ${n} students going to the science museum. Each van can take ${k} students.`,
@@ -207,6 +214,14 @@ const CTX=[
  set:(n,k)=>`A library is packing ${n} books. Each box holds ${k} books.`,
  main:'How many boxes are needed to pack all the books?',full:'How many boxes will be full?',left:'How many books will go in the box that is not full?',
  qm:q=>`${q} boxes are completely full`,rm:r=>`${r} books still need a box`},
+{type:'up',items:'kids',group:'rafts',one:'raft',
+ set:(n,k)=>`${n} kids are going rafting. Each raft holds ${k} kids.`,
+ main:'How many rafts are needed so every kid can go?',full:'How many rafts will be full?',left:'How many kids will ride in the raft that is not full?',
+ qm:q=>`${q} rafts are full of kids`,rm:r=>`${r} kids still need a raft`},
+{type:'up',items:'guests',group:'tables',one:'table',
+ set:(n,k)=>`${n} guests are coming to a party. Each table seats ${k} guests.`,
+ main:'How many tables are needed so every guest has a seat?',full:'How many tables will be full?',left:'How many guests will sit at the table that is not full?',
+ qm:q=>`${q} tables are full`,rm:r=>`${r} guests still need a seat`},
 {type:'down',items:'wheels',group:'cars',one:'car',orig:[18,4],k:4,
  set:(n,k)=>`Aiden is building solar toy cars in his science club. He buys ${n} wheels. Each car needs ${k} wheels.`,
  main:'How many cars can Aiden build?',left:'How many wheels will be left over?',
@@ -222,43 +237,92 @@ const CTX=[
 {type:'down',items:'cookies',group:'bags',one:'bag',
  set:(n,k)=>`Leo baked ${n} cookies. He puts ${k} cookies in each bag to sell.`,
  main:'How many full bags of cookies can Leo sell?',left:'How many cookies will be left over?',
- qm:q=>`Leo can sell ${q} full bags`,rm:r=>`${r} cookies are left over, not enough for another bag`}];
+ qm:q=>`Leo can sell ${q} full bags`,rm:r=>`${r} cookies are left over, not enough for another bag`},
+{type:'down',items:'dollars',group:'tickets',one:'ticket',
+ set:(n,k)=>`Sam has ${n} dollars to spend at the fair. Each ride ticket costs ${k} dollars.`,
+ main:'How many ride tickets can Sam buy?',left:'How many dollars will Sam have left?',
+ qm:q=>`Sam can buy ${q} tickets`,rm:r=>`Sam has ${r} dollars left, not enough for another ticket`},
+{type:'down',items:'runners',group:'teams',one:'team',
+ set:(n,k)=>`${n} kids sign up for relay races. Each relay team needs exactly ${k} runners.`,
+ main:'How many full relay teams can be made?',left:'How many runners will not be on a full team?',
+ qm:q=>`${q} full relay teams can be made`,rm:r=>`${r} runners are left without a full team`},
+{type:'rem',items:'stickers',group:'students',one:'student',
+ set:(n,k)=>`Ms. Lee shares ${n} stickers equally among ${k} students. She keeps the stickers that are left over.`,
+ main:'How many stickers does Ms. Lee keep?',each:'How many stickers does each student get?',
+ qm:q=>`Each student gets ${q} stickers`,rm:r=>`Ms. Lee keeps ${r} stickers`},
+{type:'rem',items:'marbles',group:'jars',one:'jar',
+ set:(n,k)=>`Ben puts ${n} marbles equally into ${k} jars. He keeps the marbles that are left over.`,
+ main:'How many marbles does Ben keep?',each:'How many marbles go in each jar?',
+ qm:q=>`Each jar gets ${q} marbles`,rm:r=>`Ben keeps ${r} marbles`},
+{type:'rem',items:'balls',group:'teams',one:'team',
+ set:(n,k)=>`Coach Kim splits ${n} balls equally among ${k} teams. Extra balls go back in the closet.`,
+ main:'How many balls go back in the closet?',each:'How many balls does each team get?',
+ qm:q=>`Each team gets ${q} balls`,rm:r=>`${r} balls go back in the closet`}];
 const ORIG=CTX.filter(c=>c.orig);
+const SUP='Round up: add 1 to the quotient',SDN='Drop the remainder: use only the quotient',SRM='The remainder is the answer',SADD='Add the quotient and the remainder';
 let recentQ=[];
 function numOpts(ans,cands){const s=new Set([ans]);for(const c of shuffle(cands.slice()))if(c>=0&&s.size<4)s.add(c);let d=1;while(s.size<4){s.add(ans+d);if(s.size<4&&ans-d>=0)s.add(ans-d);d++}return shuffle([...s]).map(String)}
-function txtOpts(ok,wrong){return shuffle([ok,...shuffle(wrong.filter(w=>w!==ok)).slice(0,3)])}
+function txtOpts(ok,wrong){return shuffle([ok,...shuffle([...new Set(wrong)].filter(w=>w!==ok)).slice(0,3)])}
 function genQ(){
- for(let tries=0;tries<12;tries++){
+ for(let tries=0;tries<20;tries++){
   let c,n,k;
-  if(Math.random()<.4){c=pick(ORIG);[n,k]=c.orig}
-  else{c=pick(CTX);k=c.k||ri(3,9);const q0=ri(3,12),r0=ri(1,k-1);n=q0*k+r0}
-  const q=Math.floor(n/k),r=n%k,eq=`${n} ÷ ${k} = ${q} r${r}.`;
-  const up=c.type==='up';
-  const kinds=['main','main','div','quo','rem','left','rmean','qmean','how'];if(up)kinds.push('full','main');
+  if(Math.random()<.3){c=pick(ORIG);[n,k]=c.orig}
+  else{c=pick(CTX);k=c.k||ri(3,9);n=ri(3,12)*k+ri(2,k-1)}
+  const q=Math.floor(n/k),r=n%k,eq=`${n} ÷ ${k} = ${q} r${r}.`,eqs=`${n} ÷ ${k} = ${q} r${r}`;
+  const ty=c.type,up=ty==='up',rm=ty==='rem',base=c.set(n,k);
+  const kinds=['main','main','main','div','quo','rem','rmean','qmean','how','check','dividend','strat','strat','badrem','model','maxrem'];
+  if(up)kinds.push('full','more','cost','left','main');
+  if(ty==='down')kinds.push('left');
+  if(rm)kinds.push('each','each');
   const kind=pick(kinds);let text,opts,ans,exp;
-  const base=c.set(n,k);
+  const mainAns=up?q+1:rm?r:q;
   switch(kind){
-   case 'main':ans=String(up?q+1:q);text=`${base} ${c.main}`;opts=numOpts(+ans,[q,q+1,r,q+r,k,q-1]);
-    exp=up?`${eq} ${q} ${c.group} are full and ${r} ${c.items} are left, so they need one more ${c.one}: ${q}+1 = ${q+1}.`:`${eq} The ${r} leftover ${c.items} are not enough for another ${c.one}, so the answer is ${q}.`;break;
+   case 'main':ans=String(mainAns);text=`${base} ${c.main}`;opts=numOpts(mainAns,[q,q+1,r,q+r,k,q-1]);
+    exp=up?`${eq} ${q} ${c.group} are full and ${r} ${c.items} are left, so one more ${c.one} is needed: ${q} + 1 = ${q+1}.`
+     :rm?`${eq} Each ${c.one} gets ${q} ${c.items}. The question asks about the leftovers, so the answer is the remainder, ${r}.`
+     :`${eq} The ${r} leftover ${c.items} are not enough for another ${c.one}, so the answer is ${q}.`;break;
+   case 'each':ans=String(q);text=`${base} ${c.each}`;opts=numOpts(q,[r,q+1,k,q-1]);exp=`${eq} The quotient ${q} tells how many ${c.items} each ${c.one} gets.`;break;
    case 'div':ans=`${q} r${r}`;text=`${base} Divide to find ${n} ÷ ${k}. Which is correct?`;
-    opts=txtOpts(ans,[`${q+1} r${r}`,`${q-1} r${r+k}`,`${q} r${r===1?2:r-1}`,`${r} r${q}`,`${q+1} r${k-r}`]);exp=`${k} × ${q} = ${q*k}, and ${n} − ${q*k} = ${r}. So ${eq}`;break;
+    opts=txtOpts(ans,[`${q+1} r${r}`,`${q-1} r${r+k}`,`${q} r${r-1}`,`${r} r${q}`,`${q} r${r+1}`]);exp=`${k} × ${q} = ${q*k}, and ${n} − ${q*k} = ${r}. So ${eq}`;break;
    case 'quo':ans=String(q);text=`${base} For ${n} ÷ ${k}, what is the whole-number quotient?`;opts=numOpts(q,[q+1,r,q-1,k]);exp=`${eq} The whole-number quotient is ${q}.`;break;
    case 'rem':ans=String(r);text=`${base} For ${n} ÷ ${k}, what is the remainder?`;opts=numOpts(r,[q,r+1,k-r,k]);exp=`${k} × ${q} = ${q*k}. ${n} − ${q*k} = ${r}, so the remainder is ${r}.`;break;
    case 'full':ans=String(q);text=`${base} ${c.full}`;opts=numOpts(q,[q+1,r,q-1,k]);exp=`${eq} The whole-number quotient ${q} tells how many ${c.group} are full.`;break;
    case 'left':ans=String(r);text=`${base} ${c.left}`;opts=numOpts(r,[q,k,k-r,r+1]);exp=`${eq} The remainder ${r} tells how many ${c.items} are left.`;break;
-   case 'rmean':ans=c.rm(r);text=`${base} ${eq.slice(0,-1)}. What does the remainder ${r} mean in this problem?`;
-    opts=txtOpts(ans,[`${r} ${c.group} are full`,`Each ${c.one} holds ${r} ${c.items}`,`${r} more ${c.group} are needed`,`${r} ${c.group} are empty`]);exp=`The remainder is what is left after making equal groups of ${k}. ${ans[0].toUpperCase()+ans.slice(1)}.`;break;
-   case 'qmean':ans=c.qm(q);text=`${base} ${eq.slice(0,-1)}. What does the quotient ${q} mean in this problem?`;
-    opts=txtOpts(ans,[`${q} ${c.items} are left over`,`Each ${c.one} holds ${q} ${c.items}`,`${q} ${c.items} need a ${c.one}`,`There are ${q} ${c.items} in all`]);exp=`The quotient counts the complete groups of ${k}. ${ans}.`;break;
-   case 'how':
-    if(up){ans=`Add 1 to the quotient, because the leftover ${c.items} need a ${c.one} too`;text=`${base} ${eq.slice(0,-1)}. How do you use the quotient and remainder to answer "${c.main}"`;
-     opts=txtOpts(ans,['Use only the quotient and ignore the remainder','Add the quotient and the remainder','Use only the remainder as the answer']);exp=`${q} full ${c.group} plus 1 more for the ${r} leftover ${c.items} = ${q+1} ${c.group}.`}
-    else{ans=`Use only the quotient. The ${r} leftover ${c.items} can't make another ${c.one}`;text=`${base} ${eq.slice(0,-1)}. How do you use the quotient and remainder to answer "${c.main}"`;
-     opts=txtOpts(ans,['Add 1 to the quotient','Add the quotient and the remainder','Use only the remainder as the answer']);exp=`You need ${k} ${c.items} for each ${c.one}. Only ${r} are left, so the answer is ${q}.`}
-    break;
+   case 'more':ans=String(k-r);text=`${base} How many more ${c.items} could fit in the ${c.one} that is not full?`;opts=numOpts(k-r,[r,k,q,k-r+1]);
+    exp=`${eq} The last ${c.one} has ${r} ${c.items} and can hold ${k}, so ${k} − ${r} = ${k-r} more could fit.`;break;
+   case 'cost':{const pr=pick([10,15,20,25,30]),v=(q+1)*pr;ans='$'+v;text=`${base} Each ${c.one} costs $${pr} to rent. How much does it cost to rent enough ${c.group} for all the ${c.items}?`;
+    opts=numOpts(v,[q*pr,(q+2)*pr,(q+r)*pr,v+pr*2]).map(x=>'$'+x);exp=`${eq} They need ${q} + 1 = ${q+1} ${c.group}. ${q+1} × $${pr} = $${v}.`;break}
+   case 'rmean':ans=c.rm(r);text=`${base} ${eqs}. What does the remainder ${r} mean in this problem?`;
+    opts=txtOpts(ans,rm?[`Each ${c.one} gets ${r} ${c.items}`,`${r} ${c.group} get no ${c.items}`,`There are ${r} ${c.group} in all`]
+     :[`${r} ${c.group} are full`,`Each ${c.one} holds ${r} ${c.items}`,`${r} ${c.group} are empty`]);
+    exp=`The remainder is what is left after making equal groups. ${ans[0].toUpperCase()+ans.slice(1)}.`;break;
+   case 'qmean':ans=c.qm(q);text=`${base} ${eqs}. What does the quotient ${q} mean in this problem?`;
+    opts=txtOpts(ans,rm?[`${q} ${c.items} are left over`,`${q} ${c.group} get no ${c.items}`,`There are ${q} ${c.items} in all`]
+     :[`${q} ${c.items} are left over`,`Each ${c.one} holds ${q} ${c.items}`,`There are ${q} ${c.items} in all`]);
+    exp=rm?`The quotient tells how many ${c.items} go to each of the ${k} ${c.group}. ${ans}.`:`The quotient counts the complete groups of ${k}. ${ans}.`;break;
+   case 'how':{
+    text=`${base} ${eqs}. How do you use the quotient and remainder to answer "${c.main}"`;
+    const HU='Add 1 to the quotient',HD='Use only the quotient',HR='Use only the remainder',HA='Add the quotient and the remainder';
+    ans=up?HU:rm?HR:HD;opts=shuffle([HU,HD,HR,HA]);
+    exp=up?`${q} full ${c.group}, plus 1 more ${c.one} for the ${r} leftover ${c.items}: ${q+1} ${c.group}.`:rm?`The question asks what is left over, and that is the remainder: ${r}.`:`You need ${k} ${c.items} for each ${c.one}. The ${r} leftover ${c.items} can't make another ${c.one}, so the answer is ${q}.`;
+    break}
+   case 'strat':ans=up?SUP:rm?SRM:SDN;text=`${base} ${c.main} What should you do with the remainder?`;opts=shuffle([SUP,SDN,SRM,SADD]);
+    exp=up?`${eq} The ${r} leftover ${c.items} still need a ${c.one}, so round up to ${q+1}.`:rm?`${eq} The question asks about what is left over, so the remainder ${r} is the answer.`:`${eq} ${r} ${c.items} are not enough for a whole ${c.one}, so drop the remainder. The answer is ${q}.`;break;
+   case 'check':ans=`${k} × ${q} + ${r} = ${n}`;text=`How can you check that ${eqs}?`;
+    opts=txtOpts(ans,[`${k} × ${q} − ${r} = ${n}`,`${q} + ${k} + ${r} = ${n}`,`${n} × ${k} + ${r} = ${q}`].concat(q!==r?[`${k} × ${r} + ${q} = ${n}`]:[]));
+    exp=`Multiply the divisor by the quotient, then add the remainder: ${k} × ${q} = ${q*k}, and ${q*k} + ${r} = ${n}.`;break;
+   case 'dividend':ans=String(n);text=`Mystery number! When you divide it by ${k}, the quotient is ${q} and the remainder is ${r}. What is the number?`;
+    opts=numOpts(n,[q*k,n+k,q*k-r,q+k+r]);exp=`${k} × ${q} = ${q*k}. Then add the remainder: ${q*k} + ${r} = ${n}.`;break;
+   case 'maxrem':{const kk=ri(3,9);ans=String(kk-1);text=`When you divide a number by ${kk}, what is the greatest remainder you could get?`;opts=numOpts(kk-1,[kk,kk+1,kk-2,1]);
+    exp=`A remainder must be less than the divisor. If ${kk} were left, they would make another group. So the greatest remainder is ${kk-1}.`;break}
+   case 'badrem':ans=`The remainder ${r+k} is ${k} or more, so another group of ${k} fits`;text=`Jo says ${n} ÷ ${k} = ${q-1} r${r+k}. What mistake did Jo make?`;
+    opts=txtOpts(ans,['Jo should add the remainder to the quotient','Nothing. Jo is correct','The quotient is too big']);
+    exp=`A remainder can't be ${k} or more. Take one more group of ${k} out of ${r+k}: ${eq}`;break;
+   case 'model':ans=String(r);text=`Ana draws ${n} dots and circles groups of ${k}. How many dots are not inside a circle?`;opts=numOpts(r,[q,k,k-r,r+1]);
+    exp=`${eq} She circles ${q} groups of ${k}, and ${r} dots are left outside.`;break;
   }
-  const key=kind+n+k;if(recentQ.includes(key)&&tries<11)continue;
-  recentQ.push(key);if(recentQ.length>8)recentQ.shift();
+  const key=kind+n+k;if(recentQ.includes(key)&&tries<19)continue;
+  recentQ.push(key);if(recentQ.length>10)recentQ.shift();
   return{text,opts,ans,exp};
  }
 }
@@ -300,7 +364,7 @@ function drawEnemy(e,T){
  const k=e.base||e.k;
  if(e.boss&&e.k==='dragon'){const f=Math.sin(T*6)*.3;g.fillStyle='#c2410c';g.beginPath();g.moveTo(-s*.5,-s*.2);g.lineTo(-s*1.9,-s*(1+f));g.lineTo(-s*1.3,s*.4);g.closePath();g.moveTo(s*.5,-s*.2);g.lineTo(s*1.9,-s*(1+f));g.lineTo(s*1.3,s*.4);g.closePath();g.fill()}
  if(k==='slime'){const w=Math.sin(T*6+e.ph)*.06;g.beginPath();g.moveTo(-s,s*.75);g.arc(0,s*.15,s,Math.PI,0);g.lineTo(s,s*.75);g.quadraticCurveTo(0,s*(1+w),-s,s*.75);g.fillStyle=c;g.fill();circ(-s*.45,-s*.35,s*.18,'rgba(255,255,255,.55)');eyes(s*.35,s*.15,s*.24,lx,ly,!!e.boss)}
- else if(k==='bat'){const f=Math.sin(T*16+e.ph);g.fillStyle=e.flash>0?'#fff':'#4c2a85';g.beginPath();g.moveTo(-s*.4,0);g.lineTo(-s*2,-s*.4+f*s*.6);g.lineTo(-s*1.2,s*.6);g.closePath();g.moveTo(s*.4,0);g.lineTo(s*2,-s*.4+f*s*.6);g.lineTo(s*1.2,s*.6);g.closePath();g.fill();tri(-s*.7,-s*.5,-s*.3,-s*1.2,0,-s*.7,c);tri(s*.7,-s*.5,s*.3,-s*1.2,0,-s*.7,c);circ(0,0,s,c);eyes(s*.35,-s*.1,s*.24,lx,ly,true,'#1d1b33')}
+ else if(k==='bat'){const f=Math.sin(T*16+e.ph);g.fillStyle=e.flash>0?'#fff':'#4c2a85';g.beginPath();g.moveTo(-s*.4,0);g.lineTo(-s*2,-s*.4+f*s*.6);g.lineTo(-s*1.2,s*.6);g.closePath();g.moveTo(s*.4,0);g.lineTo(s*2,-s*.4+f*s*.6);g.lineTo(s*1.2,s*.6);g.closePath();g.fill();tri(-s*.7,-s*.5,-s*.3,-s*1.2,0,-s*.7,c);tri(s*.7,-s*.5,s*.3,-s*1.2,0,-s*.7,c);circ(0,0,s,c);eyes(s*.35,-s*.1,s*.24,lx,ly,false)}
  else if(k==='skel'){g.strokeStyle='#5b616b';g.lineWidth=3;g.beginPath();g.moveTo(0,-s);g.lineTo(0,-s*1.45);g.stroke();circ(0,-s*1.5,s*.18,'#ffd23f');rr(-s,-s,s*2,s*2,s*.45,c);circ(-s*.38,-s*.15,s*.3,'#1d1b33');circ(s*.38,-s*.15,s*.3,'#1d1b33');circ(-s*.38+lx*3,-s*.15+ly*3,s*.1,'#fff');circ(s*.38+lx*3,-s*.15+ly*3,s*.1,'#fff');g.fillStyle='#1d1b33';for(let i=-2;i<=2;i++)g.fillRect(i*s*.22-1.5,s*.42,3,s*.3)}
  else if(k==='ghost'){g.globalAlpha=e.boss?1:.85;g.beginPath();g.moveTo(-s,s*.8);g.arc(0,0,s,Math.PI,0);g.lineTo(s,s*.8);const wv=Math.sin(T*8+e.ph)*s*.15;for(let i=0;i<4;i++){const x0=s-(i+.5)*s*.5;g.quadraticCurveTo(x0,s*1.15+(i%2?wv:-wv),x0-s*.25,s*.8)}g.closePath();g.fillStyle=c;g.fill();g.globalAlpha=1;
   g.fillStyle='#1d1b33';g.beginPath();g.ellipse(-s*.35+lx*2,-s*.1,s*.16,s*.26,0,0,TAU);g.ellipse(s*.35+lx*2,-s*.1,s*.16,s*.26,0,0,TAU);g.fill();
@@ -326,13 +390,24 @@ function icon(cg,key,S){
   case 'regen':g.fillStyle='#22c55e';g.fillRect(-7,-22,14,44);g.fillRect(-22,-7,44,14);break;
   case 'magnet':g.strokeStyle='#ef4444';g.lineWidth=12;g.lineCap='butt';g.beginPath();g.arc(0,2,14,Math.PI,0,true);g.stroke();g.fillStyle='#cfd8e3';g.fillRect(-20,-18,12,10);g.fillRect(8,-18,12,10);break;
   case 'area':g.strokeStyle='#b25cff';g.lineWidth=4;[8,16,24].forEach(r=>{g.beginPath();g.arc(0,0,r,0,TAU);g.stroke()});break;
+  case 'plane':g.rotate(-.5);g.fillStyle='#fff';g.beginPath();g.moveTo(26,0);g.lineTo(-20,-18);g.lineTo(-12,0);g.lineTo(-20,18);g.closePath();g.fill();g.strokeStyle='#7d93b8';g.lineWidth=3;g.stroke();g.beginPath();g.moveTo(26,0);g.lineTo(-12,0);g.stroke();break;
+  case 'beam':g.fillStyle='#d9ff3f';g.fillRect(-4,-8,30,16);g.fillStyle='#fff';g.fillRect(-4,-3,30,6);g.rotate(0);rr(-28,-9,24,18,4,'#4f8cff');tri(-4,-6,-4,6,4,0,'#d9ff3f');break;
+  case 'glue':g.fillStyle='#f4f1ff';g.beginPath();g.ellipse(0,16,26,9,0,0,TAU);g.fill();rr(-11,-16,22,30,6,'#ffffff');g.strokeStyle='#9aa3b5';g.lineWidth=2;g.strokeRect(-11,-16,22,30);tri(-5,-16,5,-16,0,-26,'#ff8a3d');rr(-8,-6,16,10,3,'#3d8bff');break;
+  case 'staple':g.strokeStyle='#8a94a6';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(-18,14);g.lineTo(-18,-10);g.lineTo(18,-10);g.lineTo(18,14);g.stroke();break;
+  case 'armor':g.beginPath();g.arc(0,8,24,Math.PI,0);g.fillStyle='#ffcf3f';g.fill();g.fillRect(-30,6,60,8);g.fillStyle='#e0a800';g.fillRect(-4,-16,8,22);break;
+  case 'luck':circ(-9,-6,11,'#22c55e');circ(9,-6,11,'#22c55e');circ(0,9,11,'#22c55e');g.strokeStyle='#15803d';g.lineWidth=4;g.beginPath();g.moveTo(0,8);g.quadraticCurveTo(4,22,12,28);g.stroke();break;
+  case 'multi':rr(-20,-18,40,44,10,'#3d8bff');rr(-12,-26,24,14,6,'#1f5fc2');rr(-14,4,28,14,4,'#7fb2ff');break;
+  case 'xp':circ(0,0,24,'#c98a4b');[[-9,-8],[8,-10],[-2,4],[10,8],[-12,10]].forEach(([x,y])=>circ(x,y,3.5,'#4a2a12'));break;
+  case 'revive':g.strokeStyle='#ffcf3f';g.lineWidth=5;g.beginPath();g.ellipse(0,-20,16,5,0,0,TAU);g.stroke();g.beginPath();g.moveTo(0,24);g.bezierCurveTo(-28,4,-18,-18,0,-6);g.bezierCurveTo(18,-18,28,4,0,24);g.fillStyle='#ff7ab0';g.fill();break;
   case 'snack':circ(0,4,20,'#ef4444');g.fillStyle='#22c55e';g.beginPath();g.ellipse(8,-18,8,4,-.5,0,TAU);g.fill();g.strokeStyle='#6b3d12';g.lineWidth=3;g.beginPath();g.moveTo(0,-14);g.lineTo(2,-22);g.stroke();break;
  }
  g.restore();g=o;
 }
 
 /* ---------- upgrades ---------- */
-const WEAP={darts:{n:'Pencil Darts',d:'Fires pencils at the nearest monsters.'},orbit:{n:'Eraser Orbit',d:'Erasers spin around you and bonk monsters.'},aura:{n:'Ruler Aura',d:'Hurts every monster close to you.'},zap:{n:'Calculator Zap',d:'Lightning strikes random monsters.'},boom:{n:'Protractor Boomerang',d:'Flies out and back, hitting everything.'}};
+const WEAP={darts:{n:'Pencil Darts',d:'Fires pencils at the nearest monsters.'},orbit:{n:'Eraser Orbit',d:'Erasers spin around you and bonk monsters.'},aura:{n:'Ruler Aura',d:'Bops every monster close to you.'},zap:{n:'Calculator Zap',d:'Lightning zaps random monsters.'},boom:{n:'Protractor Boomerang',d:'Flies out and back, bopping everything.'},
+ plane:{n:'Paper Airplanes',d:'Planes zoom after monsters on their own.'},beam:{n:'Highlighter Beam',d:'A bright beam zaps the way you face.'},glue:{n:'Glue Puddles',d:'Sticky puddles slow monsters down and bop them.'},staple:{n:'Stapler Burst',d:'Shoots staples in every direction.'}};
+const MAXW=6;
 const PASS=[
 {k:'might',n:'Sharp Pencil',d:m=>`+${10*m}% damage`,a:m=>P.dmg*=1+.1*m},
 {k:'haste',n:'Fast Clock',d:m=>`Attacks ${6*m}% faster`,a:m=>P.cd=Math.max(.35,P.cd*(1-.06*m))},
@@ -341,11 +416,16 @@ const PASS=[
 {k:'regen',n:'Juice Box',d:m=>`Heal ${(.4*m).toFixed(1)} HP every second`,a:m=>P.regen+=.4*m},
 {k:'magnet',n:'Gem Magnet',d:m=>`+${20*m}% pickup range`,a:m=>P.magnet*=1+.2*m},
 {k:'area',n:'Big Brain',d:m=>`+${8*m}% attack size`,a:m=>P.area*=1+.08*m},
-{k:'snack',n:'Lunch Snack',d:m=>`Heal ${Math.min(100,25*m)}% of your HP now`,a:m=>P.hp=Math.min(P.maxHp,P.hp+P.maxHp*Math.min(1,.25*m)),ok:()=>P.hp<P.maxHp*.95}];
+{k:'snack',n:'Lunch Snack',d:m=>`Heal ${Math.min(100,25*m)}% of your HP now`,a:m=>P.hp=Math.min(P.maxHp,P.hp+P.maxHp*Math.min(1,.25*m)),ok:()=>P.hp<P.maxHp*.95},
+{k:'armor',n:'Hard Hat',d:m=>`Bumps hurt ${8*m}% less`,a:m=>P.armor=Math.min(.6,P.armor+.08*m),ok:()=>P.armor<.6},
+{k:'luck',n:'Lucky Clover',d:m=>`Better odds for Epic and Legendary cards and boxes`,a:m=>P.luck+=.6*m},
+{k:'multi',n:'Big Backpack',d:m=>`+${Math.ceil(m/2)} extra dart, plane, boomerang and staple${Math.ceil(m/2)>1?'s':''}`,a:m=>P.extra+=Math.ceil(m/2),ok:()=>P.extra<4},
+{k:'xp',n:'Smart Cookie',d:m=>`+${12*m}% XP from gems`,a:m=>P.xpg+=.12*m},
+{k:'revive',n:'Second Chance',d:m=>`When you run out of hearts, pop back up once with ${Math.round(Math.min(1,.3+.15*m)*100)}% HP`,a:m=>P.revive=Math.min(1,.3+.15*m),ok:()=>!P.revive}];
 
 /* ---------- monsters ---------- */
 const ETYPES=[
-{k:'slime',nm:'Slimes',t:0,hp:12,sp:58,dmg:6,r:14,c:'#5ad16a',xp:1},
+{k:'slime',nm:'Slimes',t:0,hp:12,sp:58,dmg:5,r:14,c:'#5ad16a',xp:1},
 {k:'bat',nm:'Bats',t:40,hp:9,sp:102,dmg:6,r:12,c:'#8b5cf6',xp:1},
 {k:'skel',nm:'Robots',t:95,hp:34,sp:62,dmg:10,r:15,c:'#b8c4d6',xp:2},
 {k:'ghost',nm:'Ghosts',t:155,hp:30,sp:84,dmg:12,r:15,c:'#a5e6ff',xp:2},
@@ -358,14 +438,14 @@ const BOSSES=[
 {k:'dragon',base:'demon',name:'Division Dragon',hp:1900,sp:50,r:48,c:'#f97316',dmg:26}];
 
 /* ---------- state ---------- */
-let P,G,E,S,EB,D,FX,T={},orbA=0,hero=HEROES[0];
+let P,G,E,S,EB,D,FX,GL=[],T={},orbA=0,hero=HEROES[0];
 const keys={};let joy=null;
 function newGame(){
  hero=HEROES.find(h=>h.id===heroSel)||HEROES[0];
- P={x:0,y:0,r:17,speed:175,hp:120,maxHp:120,regen:0,dmg:1,cd:1,area:1,magnet:130,inv:0,fx:1,fy:0,w:{darts:1,orbit:0,aura:0,zap:0,boom:0}};
+ P={x:0,y:0,r:17,speed:175,hp:120,maxHp:120,regen:0,dmg:1,cd:1,area:1,magnet:150,inv:0,fx:1,fy:0,armor:0,luck:0,extra:0,xpg:1,revive:0,w:{darts:1,orbit:0,aura:0,zap:0,boom:0,plane:0,beam:0,glue:0,staple:0}};
  hero.init(P);
- G={mode:'play',t:0,kills:0,level:1,xp:0,need:need(1),spawn:0,nextBoss:60,bossN:0,bossKills:0,nextSwarm:45,tier:0,seen:1,pend:0,chests:0,right:0,wrong:0,streak:0,shake:0};
- E=[];S=[];EB=[];D=[];FX=[];T={darts:.3,boom:1,zap:1,aura:.5};orbA=0;
+ G={mode:'play',t:0,kills:0,level:1,xp:0,need:need(1),spawn:0,nextBoss:60,bossN:0,bossKills:0,nextSwarm:45,tier:0,seen:1,pend:0,chests:0,right:0,wrong:0,streak:0,shake:0,boxes:[],nextBox:14,buff:{freeze:0,frenzy:0,star:0}};
+ E=[];S=[];EB=[];D=[];FX=[];GL=[];T={darts:.3,boom:1,zap:1,aura:.5,plane:.5,beam:1,glue:1,staple:1};orbA=0;retryQ=[];
  show('hud');hide('menu');hide('over');hide('pause');
  banner('Survive!','Slimes are coming');
 }
@@ -385,7 +465,7 @@ function spawnBoss(){
  const b={...b0,boss:true,x,y,hp:b0.hp*mult,dmg:b0.dmg*(1+G.t/300),ai:2,dash:0,cnt:0,rot:0,ocd:0,flash:0,ph:0,xp:0};b.max=b.hp;E.push(b);G.bossN++;
  banner('Boss incoming!',b.name);G.shake=10;
 }
-function shoot(kind,a,sp,dmg,pierce){S.push({kind,x:P.x,y:P.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,a,dmg,pierce,life:kind==='dart'?1.4:2.4,t:0,hit:new Set(),r:kind==='dart'?7:15*P.area,spin:0})}
+function shoot(kind,a,sp,dmg,pierce){S.push({kind,x:P.x,y:P.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,a,dmg,pierce,life:kind==='dart'?1.4:kind==='staple'?1:2.4,t:0,hit:new Set(),r:kind==='dart'?7:kind==='staple'?6:15*P.area,spin:0})}
 function nearest(n){return E.filter(e=>!e.dead&&d2(e,P)<400*400).sort((a,b)=>d2(a,P)-d2(b,P)).slice(0,n)}
 function hit(e,d,soft){
  if(e.dead)return;e.hp-=d;e.flash=.08;
@@ -394,72 +474,97 @@ function hit(e,d,soft){
  if(e.hp<=0)kill(e);
 }
 function burst(x,y,c,n){for(let i=0;i<n&&FX.length<220;i++){const a=rand(0,TAU),s=rand(60,220);FX.push({k:'p',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.3,.6),c,s:rand(3,6)})}}
+function poof(x,y,big){for(let i=0;i<(big?14:4)&&FX.length<240;i++){const a=rand(0,TAU),s=rand(20,90)*(big?1.6:1);FX.push({k:'puff',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.45,ml:.45,s:rand(5,9)*(big?1.6:1)})}stars(x,y,big?16:3)}
+function stars(x,y,n){for(let i=0;i<n&&FX.length<260;i++){const a=rand(0,TAU),s=rand(80,220);FX.push({k:'star',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.35,.6),c:Math.random()<.5?'#ffe07a':'#ffffff',s:rand(6,11)})}}
+function popper(){for(const e of E){if(e.dead||Math.abs(e.x-P.x)>W/2+60||Math.abs(e.y-P.y)>H/2+60)continue;hit(e,e.boss?e.max*.15:e.hp+1,true)}
+ FX.push({k:'flash',life:.5});const cs=['#ff7ad9','#5cc8ff','#ffcf3f','#5ee27a','#b28cff'];for(let i=0;i<60;i++){const a=rand(0,TAU),v=rand(150,420);FX.push({k:'p',x:P.x,y:P.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.5,.9),c:pick(cs),s:rand(4,8)})}G.shake=10}
 function kill(e){
- e.dead=true;G.kills++;burst(e.x,e.y,'#fff3b0',e.boss?24:4);burst(e.x,e.y,'#ffcf3f',e.boss?16:3);
+ e.dead=true;G.kills++;poof(e.x,e.y,e.boss);
  if(e.boss){G.bossKills++;D.push({k:'chest',x:e.x,y:e.y});for(let i=0;i<24;i++)D.push({k:'gem',x:e.x+rand(-60,60),y:e.y+rand(-60,60),v:3});
   if(e.k==='kingslime')for(let i=0;i<6;i++)spawnEnemy(ETYPES[0],e.x+rand(-40,40),e.y+rand(-40,40),i<2);
-  banner(e.name+' defeated!','It dropped a treasure chest');G.shake=12;}
- else{if(D.length<450)D.push({k:'gem',x:e.x,y:e.y,v:e.xp});else G.xp+=e.xp;
+  banner(e.name+' popped!','It dropped a treasure chest');G.shake=12;}
+ else{if(D.length<450)D.push({k:'gem',x:e.x,y:e.y,v:e.xp});else gainXp(e.xp);
   if(Math.random()<.012)D.push({k:'apple',x:e.x,y:e.y});
+  if(Math.random()<.012)dropBox(e.x,e.y);
   if(e.elite&&Math.random()<.3)D.push({k:'chest',x:e.x,y:e.y});}
 }
-function hurt(d){if(P.inv>0)return;P.hp-=d;P.inv=.6;G.shake=6;burst(P.x,P.y,'#fff3b0',8);if(P.hp<=0)gameOver()}
+function hurt(d){if(P.inv>0||G.buff.star>0)return;P.hp-=d*(1-P.armor);P.inv=.8;G.shake=6;stars(P.x,P.y,6);
+ if(P.hp<=0){if(P.revive){P.hp=P.maxHp*P.revive;P.revive=0;P.inv=2.5;stars(P.x,P.y,24);banner('Second chance!','Back in the game')}else gameOver()}}
 
 /* ---------- update ---------- */
 function update(dt){
- G.t+=dt;const t=G.t;
+ G.t+=dt;const t=G.t,B=G.buff;
  // input
  let mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
  if(joy){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,l=Math.hypot(dx,dy);if(l>6){mx=dx/Math.max(l,45);my=dy/Math.max(l,45)}}
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
- if(ml>0.1){P.fx=mx/Math.max(ml,1e-3);P.fy=my/Math.max(ml,1e-3);const n=Math.hypot(P.fx,P.fy);P.fx/=n;P.fy/=n}
+ if(ml>0.1){const n=Math.hypot(mx,my);P.fx=mx/n;P.fy=my/n}
  P.x+=mx*P.speed*dt;P.y+=my*P.speed*dt;P.moving=ml>.1;
  P.inv-=dt;P.hp=Math.min(P.maxHp,P.hp+P.regen*dt);
+ for(const k in B)B[k]=Math.max(0,B[k]-dt);
+ const frozen=B.freeze>0;
  // timeline
  const av=avail();if(av.length>G.seen){G.seen=av.length;const nt=av[av.length-1];banner(nt.nm+' appear!','New monster type')}
  const tier=Math.floor(t/120);if(tier>G.tier){G.tier=tier;banner('Monsters power up!','Tier '+(tier+1))}
  if(t>=G.nextBoss){spawnBoss();G.nextBoss+=80}
+ if(t>=G.nextBox){G.nextBox=t+rand(16,26);dropBox();banner('Mystery box!','Touch it and answer to open it')}
  if(t>=G.nextSwarm){G.nextSwarm+=60;const tp=av[av.length-1],n=Math.min(60,22+Math.floor(t/8)),R=Math.hypot(W,H)/2+30;for(let i=0;i<n;i++){const a=i/n*TAU;spawnEnemy(tp,P.x+Math.cos(a)*R,P.y+Math.sin(a)*R,false)}banner('Swarm!','Surrounded by '+tp.nm.toLowerCase())}
- const rate=Math.min(14,1.1+t*.038);G.spawn+=dt*rate;
+ const rate=Math.min(14,.9+t*.032);G.spawn+=dt*rate;
  while(G.spawn>=1){G.spawn--;if(E.length>=280)continue;const ws=av.map((e,i)=>i+1),sum=ws.reduce((a,b)=>a+b,0);let r=Math.random()*sum,tp=av[0];for(let i=0;i<av.length;i++){if((r-=ws[i])<0){tp=av[i];break}}
   const [x,y]=edgePos(),eliteC=Math.min(.12,Math.max(0,(t-90)/1500));spawnEnemy(tp,x,y,Math.random()<eliteC)}
  weapons(dt);
+ // glue puddles
+ for(const p of GL){p.life-=dt;p.tk-=dt;const tick=p.tk<=0;if(tick)p.tk=.5;for(const e of E){if(e.dead)continue;if(d2(p,e)<(p.r+e.r*.5)**2){e.slow=.25;if(tick)hit(e,p.dmg,true)}}}
+ GL=GL.filter(p=>p.life>0);
  // shots
  for(const s of S){s.t+=dt;s.spin+=dt*14;
   if(s.kind==='boom'){if(s.t>.55&&!s.ret){s.ret=true;s.hit.clear()}if(s.ret){const a=Math.atan2(P.y-s.y,P.x-s.x);s.vx=Math.cos(a)*500;s.vy=Math.sin(a)*500;if(d2(s,P)<500)s.life=0}}
+  else if(s.kind==='plane'){s.seek-=dt;if(!s.tg||s.tg.dead||s.seek<=0){s.seek=.4;let bd=520*520,bt=null;for(const e of E){if(e.dead||s.hit.has(e))continue;const dd=d2(e,s);if(dd<bd){bd=dd;bt=e}}s.tg=bt}
+   if(s.tg){let da=Math.atan2(s.tg.y-s.y,s.tg.x-s.x)-s.a;da=Math.atan2(Math.sin(da),Math.cos(da));s.a+=Math.max(-6*dt,Math.min(6*dt,da))}s.vx=Math.cos(s.a)*330;s.vy=Math.sin(s.a)*330}
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
   for(const e of E){if(e.dead||s.hit.has(e))continue;if(d2(s,e)<(s.r+e.r)**2){s.hit.add(e);hit(e,s.dmg);if(--s.pierce<=0){s.life=0;break}}}}
  S=S.filter(s=>s.life>0);
- // enemies
- for(const e of E){if(e.dead)continue;e.ocd-=dt;e.flash-=dt;
-  if(e.boss)bossAI(e,dt);else{const a=Math.atan2(P.y-e.y,P.x-e.x);let sp=e.sp;if(e.k==='bat')sp*=1+.3*Math.sin(t*5+e.ph);e.x+=Math.cos(a)*sp*dt;e.y+=Math.sin(a)*sp*dt;
+ // monsters (a frost cloud stops them; glue slows them)
+ for(const e of E){if(e.dead)continue;e.ocd-=dt;e.flash-=dt;e.slow=(e.slow||0)-dt;
+  if(frozen)continue;
+  const sm=e.slow>0?.5:1;
+  if(e.boss)bossAI(e,dt*sm);else{const a=Math.atan2(P.y-e.y,P.x-e.x);let sp=e.sp*sm;if(e.k==='bat')sp*=1+.3*Math.sin(t*5+e.ph);e.x+=Math.cos(a)*sp*dt;e.y+=Math.sin(a)*sp*dt;
    if(d2(e,P)>(Math.hypot(W,H)*1.1)**2){const [x,y]=edgePos();e.x=x;e.y=y}}
   if(d2(e,P)<(e.r+P.r-3)**2)hurt(e.dmg)}
  // separation
  for(let i=0;i<E.length;i++){const a=E[i];if(a.dead)continue;for(let j=i+1;j<E.length;j++){const b=E[j];if(b.dead)continue;const dx=b.x-a.x,rs=a.r+b.r;if(dx>rs||dx<-rs)continue;const dy=b.y-a.y;if(dy>rs||dy<-rs)continue;const dd=dx*dx+dy*dy;if(dd<rs*rs&&dd>.01){const d=Math.sqrt(dd),p=(rs-d)/d;const wa=a.boss?0:b.boss?1:.5,wb=b.boss?0:a.boss?1:.5;a.x-=dx*p*wa;a.y-=dy*p*wa;b.x+=dx*p*wb;b.y+=dy*p*wb}}}
  E=E.filter(e=>!e.dead);
- // enemy bullets
- for(const b of EB){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(d2(b,P)<(b.r+P.r-4)**2){hurt(b.dmg);b.life=0}}EB=EB.filter(b=>b.life>0);
+ // monster bubbles
+ if(!frozen)for(const b of EB){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(d2(b,P)<(b.r+P.r-4)**2){hurt(b.dmg);b.life=0}}
+ EB=EB.filter(b=>b.life>0);
  // drops
  for(const d of D){const dd=d2(d,P);
   if(d.k==='chest'){if(dd<(P.r+20)**2){d.got=true;G.chests++;banner('Treasure chest!')}continue}
+  if(d.k==='box'){d.life-=dt;d.cool-=dt;if(d.life<=0){d.got=true;continue}if(d.cool<=0&&dd<(P.r+20)**2){d.got=true;G.boxes.push(d)}continue}
   if(dd<P.magnet**2||d.mag){d.mag=true;const a=Math.atan2(P.y-d.y,P.x-d.x);d.sp=(d.sp||150)+dt*900;const st=d.sp*dt;if(st*st>=dd){d.x=P.x;d.y=P.y}else{d.x+=Math.cos(a)*st;d.y+=Math.sin(a)*st}}
-  const dd2=d2(d,P);
-  if(dd2<(P.r+8)**2){d.got=true;if(d.k==='gem')G.xp+=d.v;else{P.hp=Math.min(P.maxHp,P.hp+25);FX.push({k:'num',x:P.x,y:P.y-24,t:'+25',life:.8,c:'#5ee27a'})}}}
+  if(d2(d,P)<(P.r+8)**2){d.got=true;if(d.k==='gem')gainXp(d.v);else{P.hp=Math.min(P.maxHp,P.hp+25);FX.push({k:'num',x:P.x,y:P.y-24,t:'+25',life:.8,c:'#5ee27a'})}}}
  D=D.filter(d=>!d.got);
  while(G.xp>=G.need){G.xp-=G.need;G.level++;G.need=need(G.level);G.pend++}
- // fx
- for(const f of FX){f.life-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}else if(f.k==='num')f.y-=40*dt}
+ // effects
+ for(const f of FX){f.life-=dt;if(f.vx!==undefined){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}else if(f.k==='num')f.y-=40*dt}
  FX=FX.filter(f=>f.life>0);G.shake=Math.max(0,G.shake-dt*30);
- if(G.mode==='play'&&(G.pend>0||G.chests>0))nextReward();
+ if(G.mode==='play'&&(G.pend>0||G.chests>0||G.boxes.length))nextReward();
 }
+function gainXp(v){G.xp+=v*P.xpg}
+function dropBox(x,y){if(D.filter(d=>d.k==='box').length>=3)return;if(x==null){const a=rand(0,TAU),r=rand(170,280);x=P.x+Math.cos(a)*r;y=P.y+Math.sin(a)*r}D.push({k:'box',x,y,rar:rollRarity(1+P.luck),life:30,cool:0})}
 function weapons(dt){
- const w=P.w;
- if(w.darts){T.darts-=dt;if(T.darts<=0){const tg=nearest(1+Math.floor(w.darts/3));if(tg.length){T.darts=.85*P.cd/(1+.07*w.darts);tg.forEach(e=>shoot('dart',Math.atan2(e.y-P.y,e.x-P.x),540,(10+3*w.darts)*P.dmg,1+Math.floor(w.darts/4)))}else T.darts=.1}}
- if(w.boom){T.boom-=dt;if(T.boom<=0){T.boom=1.5*P.cd;const n=1+Math.floor(w.boom/4),base=Math.atan2(P.fy,P.fx);for(let i=0;i<n;i++)shoot('boom',base+(i-(n-1)/2)*.6,430,(14+4*w.boom)*P.dmg,999)}}
- if(w.zap){T.zap-=dt;if(T.zap<=0){T.zap=Math.max(.5,2-.13*w.zap)*P.cd;const c=E.filter(e=>Math.abs(e.x-P.x)<W/2&&Math.abs(e.y-P.y)<H/2);shuffle(c).slice(0,1+Math.floor(w.zap/2)).forEach(e=>{FX.push({k:'bolt',x:e.x,y:e.y,life:.25});hit(e,(22+9*w.zap)*P.dmg)})}}
- if(w.aura){T.aura-=dt;if(T.aura<=0){T.aura=.5;const R=(55+9*w.aura)*P.area;for(const e of E)if(!e.dead&&d2(e,P)<(R+e.r)**2)hit(e,(5+2.5*w.aura)*P.dmg,true)}}
- if(w.orbit){orbA+=dt*(2.6+.12*w.orbit);const n=Math.min(6,1+Math.ceil(w.orbit/2)),R=78*P.area;for(let i=0;i<n;i++){const a=orbA+i*TAU/n,o={x:P.x+Math.cos(a)*R,y:P.y+Math.sin(a)*R};for(const e of E)if(!e.dead&&e.ocd<=0&&d2(o,e)<(e.r+13*P.area)**2){e.ocd=.3;hit(e,(7+3*w.orbit)*P.dmg)}}}
+ const w=P.w,fz=G.buff.frenzy>0,cdm=P.cd*(fz?.5:1),X=P.extra;
+ if(w.darts){T.darts-=dt;if(T.darts<=0){const tg=nearest(1+Math.floor(w.darts/3)+X);if(tg.length){T.darts=.85*cdm/(1+.07*w.darts);tg.forEach(e=>shoot('dart',Math.atan2(e.y-P.y,e.x-P.x),540,(10+3*w.darts)*P.dmg,1+Math.floor(w.darts/4)))}else T.darts=.1}}
+ if(w.boom){T.boom-=dt;if(T.boom<=0){T.boom=1.5*cdm;const n=1+Math.floor(w.boom/4)+X,base=Math.atan2(P.fy,P.fx);for(let i=0;i<n;i++)shoot('boom',base+(i-(n-1)/2)*.6,430,(14+4*w.boom)*P.dmg,999)}}
+ if(w.zap){T.zap-=dt;if(T.zap<=0){T.zap=Math.max(.5,2-.13*w.zap)*cdm;const c=E.filter(e=>Math.abs(e.x-P.x)<W/2&&Math.abs(e.y-P.y)<H/2);shuffle(c).slice(0,1+Math.floor(w.zap/2)).forEach(e=>{FX.push({k:'bolt',x:e.x,y:e.y,life:.25});hit(e,(22+9*w.zap)*P.dmg)})}}
+ if(w.aura){T.aura-=dt;if(T.aura<=0){T.aura=fz?.25:.5;const R=(55+9*w.aura)*P.area;for(const e of E)if(!e.dead&&d2(e,P)<(R+e.r)**2)hit(e,(5+2.5*w.aura)*P.dmg,true)}}
+ if(w.orbit){orbA+=dt*(2.6+.12*w.orbit)*(fz?1.6:1);const n=Math.min(6,1+Math.ceil(w.orbit/2)),R=78*P.area;for(let i=0;i<n;i++){const a=orbA+i*TAU/n,o={x:P.x+Math.cos(a)*R,y:P.y+Math.sin(a)*R};for(const e of E)if(!e.dead&&e.ocd<=0&&d2(o,e)<(e.r+13*P.area)**2){e.ocd=.3;hit(e,(7+3*w.orbit)*P.dmg)}}}
+ if(w.plane){T.plane-=dt;if(T.plane<=0){T.plane=1.4*cdm;const n=1+Math.floor(w.plane/3)+X;for(let i=0;i<n;i++){const a=rand(0,TAU);S.push({kind:'plane',x:P.x,y:P.y,vx:0,vy:0,a,dmg:(12+4*w.plane)*P.dmg,pierce:1+Math.floor(w.plane/5),life:3,t:0,hit:new Set(),r:10,spin:0,seek:0})}}}
+ if(w.beam){T.beam-=dt;if(T.beam<=0){T.beam=Math.max(1,2.8-.15*w.beam)*cdm;const a=Math.atan2(P.fy,P.fx),len=360*P.area,wd=(16+1.6*w.beam)*P.area,ca=Math.cos(a),sa=Math.sin(a);
+  for(const e of E){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y,al=dx*ca+dy*sa,pp=Math.abs(-dx*sa+dy*ca);if(al>-e.r&&al<len+e.r&&pp<wd/2+e.r)hit(e,(26+9*w.beam)*P.dmg)}
+  FX.push({k:'beam',x:P.x,y:P.y,a,len,wd,life:.3})}}
+ if(w.glue){T.glue-=dt;if(T.glue<=0){T.glue=2.4*cdm;const n=1+Math.floor(w.glue/4),tg=nearest(n);for(let i=0;i<n;i++){const e=tg[i];GL.push({x:e?e.x:P.x+rand(-80,80),y:e?e.y:P.y+rand(-80,80),r:(42+5*w.glue)*P.area,life:3.2,tk:0,dmg:(4+2*w.glue)*P.dmg})}}}
+ if(w.staple){T.staple-=dt;if(T.staple<=0){T.staple=1.9*cdm;const n=6+w.staple+2*X,o=rand(0,TAU);for(let i=0;i<n;i++)shoot('staple',o+i*TAU/n,380,(8+3*w.staple)*P.dmg,1)}}
 }
 function bossAI(b,dt){
  b.ai-=dt;const a=Math.atan2(P.y-b.y,P.x-b.x);
@@ -476,35 +581,50 @@ function bossAI(b,dt){
 }
 
 /* ---------- rewards / quiz / cards ---------- */
+const BOX={common:['snack','vacuum'],rare:['freeze','frenzy','vacuum'],epic:['popper','star','freeze'],legendary:['card']};
 function nextReward(){
- if(G.pend>0){G.pend--;G.mode='quiz';ask('Level up!',`Now level ${G.level}`,ok=>ok?offer(Math.min(G.streak,4),null,'Correct! Pick an upgrade'):offer(0,'common','Wrong answer: common cards only'))}
- else if(G.chests>0){G.chests--;G.mode='quiz';ask('Treasure chest!','Answer to unlock it',ok=>ok?offer(5,'rare','Chest unlocked! Rare or better'):offer(0,'common','The chest stayed shut: common cards only'))}
- else{G.mode='play';last=performance.now()}
+ if(G.pend>0){G.pend--;G.mode='quiz';ask('Level up!',`Now level ${G.level}`,ok=>ok?offer(Math.min(G.streak,4),null,'Correct! Pick an upgrade'):offer(0,'common','Good try! Common cards this time'))}
+ else if(G.chests>0){G.chests--;G.mode='quiz';ask('Treasure chest!','Answer to unlock it',ok=>ok?offer(5,'rare','Chest unlocked! Rare or better'):offer(0,'common','Good try! Common cards this time'))}
+ else if(G.boxes.length){const b=G.boxes.shift();G.mode='quiz';ask('Mystery box!',RAR[b.rar].n+' box',ok=>{if(ok)openBox(b.rar);else{b.got=false;b.cool=4;b.life=Math.max(b.life,15);D.push(b);banner('The box is still there','Try it again in a moment');nextReward()}})}
+ else{G.mode='play';clearKeys();last=performance.now()}
 }
-let qCb=null,qCur=null,qDone=false;
+function openBox(rar){
+ const p=pick(BOX[rar]);
+ if(p==='card'){offer(0,'legendary','Legendary box! Pick a Legendary upgrade');return}
+ ({snack:()=>{P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.4);banner('Snack time!','+40% HP')},
+   vacuum:()=>{D.forEach(d=>{if(d.k==='gem'||d.k==='apple')d.mag=true});banner('Gem vacuum!','Every gem flies to you')},
+   freeze:()=>{G.buff.freeze=6;banner('Frost cloud!','Monsters are frozen for 6 seconds')},
+   frenzy:()=>{G.buff.frenzy=8;banner('Frenzy!','Attacks go twice as fast for 8 seconds')},
+   popper:()=>{popper();banner('Confetti popper!','Every monster on screen got popped')},
+   star:()=>{G.buff.star=8;banner('Super star!','Monsters can\'t bump you for 8 seconds')}})[p]();
+ nextReward();
+}
+let qCb=null,qCur=null,qDone=false,qCount=0,retryQ=[];
 function ask(title,sub,cb){
- qCur=genQ();qCb=cb;qDone=false;$('qTitle').textContent=title;$('qSub').textContent=sub+(G.streak>1?` · Streak ${G.streak}`:'');$('qText').textContent=qCur.text;
+ qCount++;let again=false;
+ if(retryQ.length&&retryQ[0].due<=qCount){qCur=retryQ.shift().q;qCur.opts=shuffle(qCur.opts.slice());again=true}else qCur=genQ();
+ qCb=cb;qDone=false;$('qTitle').textContent=title;$('qSub').textContent=(again?'Try this one again · ':'')+sub+(G.streak>1?` · Streak ${G.streak}`:'');$('qText').textContent=qCur.text;
  const box=$('qOpts');box.innerHTML='';qCur.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>answer(i);box.appendChild(b)});
- hide('qFb');show('quiz');
+ hide('qFb');show('quiz');box.firstChild.focus({preventScroll:true});
 }
 function answer(i){
  if(qDone)return;qDone=true;const ok=qCur.opts[i]===qCur.ans;const btns=[...$('qOpts').children];
  btns.forEach((b,j)=>{b.disabled=true;if(qCur.opts[j]===qCur.ans)b.classList.add('ok');else if(j===i)b.classList.add('bad')});
- if(ok){G.right++;G.streak++}else{G.wrong++;G.streak=0}
+ if(ok){G.right++;G.streak++}else{G.wrong++;G.streak=0;retryQ.push({q:qCur,due:qCount+3})}
  const fb=$('qFb');fb.className=ok?'ok':'bad';fb.innerHTML='';
  const h=document.createElement('h3');h.textContent=ok?(G.streak>=3?`Correct! ${G.streak} in a row`:'Correct!'):'Not quite';fb.appendChild(h);
- const p=document.createElement('div');p.textContent=(ok?'':`The answer is: ${qCur.ans}. `)+qCur.exp;fb.appendChild(p);
+ const p=document.createElement('div');p.textContent=(ok?'':`The answer is: ${qCur.ans}. `)+qCur.exp+(ok?'':' This one will come back later.');fb.appendChild(p);
  if(ok&&G.streak>=2){const s=document.createElement('div');s.style.marginTop='4px';s.textContent='Streak bonus: better odds for Epic and Legendary cards.';fb.appendChild(s)}
  const c=document.createElement('button');c.className='btn';c.textContent='Continue';c.onclick=()=>{hide('quiz');qCb(ok)};fb.appendChild(c);
  c.focus({preventScroll:true});
 }
 let offered=[];
-function cardPool(){const c=[];for(const k in WEAP)if(P.w[k]<10)c.push({key:k,w:true});PASS.forEach(p=>{if(!p.ok||p.ok())c.push({key:p.k,p})});return c}
+function cardPool(){const owned=Object.keys(WEAP).filter(k=>P.w[k]).length,c=[];for(const k in WEAP)if(P.w[k]<10&&(P.w[k]>0||owned<MAXW))c.push({key:k,w:true});PASS.forEach(p=>{if(!p.ok||p.ok())c.push({key:p.k,p})});return c}
 function offer(bonus,force,note){
  const pool=shuffle(cardPool());
  const weap=pool.filter(c=>c.w),pas=pool.filter(c=>!c.w);
- let picks=[];if(weap.length&&Math.random()<.75)picks.push(weap.shift());picks=picks.concat(shuffle(weap.concat(pas))).slice(0,3);
- offered=picks.map(c=>{let r=force==='common'?'common':rollRarity(bonus);if(force==='rare'&&r==='common')r='rare';return{...c,r}});
+ let picks=[];if(weap.length&&Math.random()<.7)picks.push(weap.shift());picks=picks.concat(shuffle(weap.concat(pas))).slice(0,3);
+ offered=picks.map(c=>{let r=force==='common'?'common':force==='legendary'?'legendary':rollRarity(bonus+P.luck);if(force==='rare'&&r==='common')r='rare';return{...c,r}});
  $('cTitle').textContent='Choose an upgrade';$('cNote').textContent=note;
  const row=$('cardRow');row.innerHTML='';
  offered.forEach((c,i)=>{const R=RAR[c.r],m=R.m;const b=document.createElement('button');b.className='card '+c.r;b.style.setProperty('--rc',R.c);b.style.setProperty('--rd',R.d);
@@ -514,9 +634,10 @@ function offer(bonus,force,note){
   if(c.w){const l=P.w[c.key],nl=Math.min(10,l+m);cn.textContent=(l?'':'New: ')+WEAP[c.key].n;cd.textContent=l?`+${nl-l} level${nl-l>1?'s':''}: Lv ${l} → Lv ${nl}`:`${WEAP[c.key].d} Starts at Lv ${nl}.`}
   else{cn.textContent=c.p.n;cd.textContent=c.p.d(m)}
   b.append(rb,cvs,cn,cd);b.onclick=()=>choose(i);row.appendChild(b)});
- show('cards');G.mode='cards';
+ show('cards');G.mode='cards';row.firstChild.focus({preventScroll:true});
 }
-function choose(i){const c=offered[i];if(!c)return;const m=RAR[c.r].m;if(c.w)P.w[c.key]=Math.min(10,P.w[c.key]+m);else c.p.a(m);
+function clearKeys(){for(const k in keys)keys[k]=false}
+function choose(i){const c=offered[i];if(!c)return;offered=[];const m=RAR[c.r].m;if(c.w)P.w[c.key]=Math.min(10,P.w[c.key]+m);else c.p.a(m);
  hide('cards');burst(P.x,P.y,RAR[c.r].c,20);nextReward()}
 
 /* ---------- draw ---------- */
@@ -536,21 +657,38 @@ function draw(now){
  if(G&&G.mode!=='menu'){
   const sx=(Math.random()-.5)*G.shake,sy=(Math.random()-.5)*G.shake;const cx=P.x+sx,cy=P.y+sy;
   drawBG(cx,cy);g.save();g.translate(W/2-cx,H/2-cy);
+  for(const p of GL){g.globalAlpha=Math.min(1,p.life*2)*.75;g.fillStyle='#f4f1ff';g.beginPath();g.ellipse(p.x,p.y,p.r,p.r*.7,0,0,TAU);g.fill();g.fillStyle='#ffffff';g.beginPath();g.ellipse(p.x-p.r*.3,p.y-p.r*.18,p.r*.28,p.r*.15,0,0,TAU);g.fill();g.globalAlpha=1}
   if(P.w.aura){const R=(55+9*P.w.aura)*P.area;g.fillStyle='rgba(92,200,255,.13)';g.strokeStyle='rgba(92,200,255,.5)';g.lineWidth=2;g.beginPath();g.arc(P.x,P.y,R,0,TAU);g.fill();g.setLineDash([8,8]);g.lineDashOffset=-T2*30;g.stroke();g.setLineDash([])}
-  for(const d of D){if(d.k==='gem'){const c=d.v>=6?'#ffcf3f':d.v>=3?'#b25cff':d.v>=2?'#5ee27a':'#4fc3ff';g.save();g.translate(d.x,d.y);g.rotate(Math.PI/4);g.fillStyle=c;g.fillRect(-5,-5,10,10);g.fillStyle='rgba(255,255,255,.6)';g.fillRect(-5,-5,4,4);g.restore()}
+  for(const d of D){
+   if(d.k==='gem'){const c=d.v>=6?'#ffcf3f':d.v>=3?'#b25cff':d.v>=2?'#5ee27a':'#4fc3ff';g.save();g.translate(d.x,d.y);g.rotate(Math.PI/4);g.fillStyle=c;g.fillRect(-5,-5,10,10);g.fillStyle='rgba(255,255,255,.6)';g.fillRect(-5,-5,4,4);g.restore()}
    else if(d.k==='apple'){circ(d.x,d.y,8,'#ef4444');circ(d.x+4,d.y-8,3,'#22c55e')}
+   else if(d.k==='box'){if(d.life<5&&Math.floor(T2*8)%2)continue;const R=RAR[d.rar],bob=Math.sin(T2*3+d.x)*4,pl=.5+.5*Math.sin(T2*5);
+    g.globalAlpha=(.3+.25*pl)*(d.cool>0?.4:1);circ(d.x,d.y+bob,30,R.c);g.globalAlpha=d.cool>0?.5:1;shadow(d.x,d.y,15);rr(d.x-16,d.y-16+bob,32,32,7,R.d);rr(d.x-16,d.y-16+bob,32,28,7,R.c);
+    g.fillStyle='#fff';g.font='22px "Titan One",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',d.x,d.y-1+bob);g.textBaseline='alphabetic';g.globalAlpha=1}
    else{const bob=Math.sin(T2*4)*3;shadow(d.x,d.y,16);rr(d.x-18,d.y-14+bob,36,28,6,'#8a5a2b');rr(d.x-18,d.y-14+bob,36,11,6,'#a8713a');g.fillStyle='#ffcf3f';g.fillRect(d.x-18,d.y-4+bob,36,4);g.fillRect(d.x-4,d.y-6+bob,8,10)}}
   for(const e of E)drawEnemy(e,T2);
+  if(G.buff.freeze>0){g.globalAlpha=.45;for(const e of E)circ(e.x,e.y,e.r+4,'#c8ecff');g.globalAlpha=1}
   if(P.w.orbit){const n=Math.min(6,1+Math.ceil(P.w.orbit/2)),R=78*P.area;for(let i=0;i<n;i++){const a=orbA+i*TAU/n;g.save();g.translate(P.x+Math.cos(a)*R,P.y+Math.sin(a)*R);g.rotate(a+Math.PI/2);g.scale(P.area,P.area);rr(-12,-7,24,14,4,'#ff8fb1');g.fillStyle='#4f8cff';g.fillRect(3,-7,9,14);g.restore()}}
-  for(const s of S){g.save();g.translate(s.x,s.y);if(s.kind==='dart'){g.rotate(s.a);g.fillStyle='#ffcf3f';g.fillRect(-12,-3,18,6);g.fillStyle='#ff9bb0';g.fillRect(-16,-3,4,6);tri(6,-3,6,3,13,0,'#f3d9a8')}else{g.rotate(s.spin);g.scale(P.area,P.area);g.strokeStyle='#ff8a3d';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(-14,8);g.quadraticCurveTo(0,-20,14,8);g.stroke()}g.restore()}
-  for(const b of EB){circ(b.x,b.y,b.r+3,'rgba(0,0,0,.35)');circ(b.x,b.y,b.r,b.c);circ(b.x-2,b.y-2,b.r*.4,'#fff')}
+  for(const s of S){g.save();g.translate(s.x,s.y);
+   if(s.kind==='dart'){g.rotate(s.a);g.fillStyle='#ffcf3f';g.fillRect(-12,-3,18,6);g.fillStyle='#ff9bb0';g.fillRect(-16,-3,4,6);tri(6,-3,6,3,13,0,'#f3d9a8')}
+   else if(s.kind==='plane'){g.rotate(s.a);g.fillStyle='#fff';g.beginPath();g.moveTo(13,0);g.lineTo(-10,-9);g.lineTo(-6,0);g.lineTo(-10,9);g.closePath();g.fill();g.strokeStyle='#9fb3d1';g.lineWidth=1.5;g.beginPath();g.moveTo(13,0);g.lineTo(-6,0);g.stroke()}
+   else if(s.kind==='staple'){g.rotate(s.a);g.strokeStyle='#dfe6ef';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(-6,5);g.lineTo(-6,-4);g.lineTo(6,-4);g.lineTo(6,5);g.stroke()}
+   else{g.rotate(s.spin);g.scale(P.area,P.area);g.strokeStyle='#ff8a3d';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(-14,8);g.quadraticCurveTo(0,-20,14,8);g.stroke()}
+   g.restore()}
+  for(const b of EB){circ(b.x,b.y,b.r+3,'rgba(0,0,0,.25)');circ(b.x,b.y,b.r,b.c);circ(b.x-2,b.y-2,b.r*.4,'#fff')}
+  if(G.buff.star>0){g.strokeStyle=`hsl(${(T2*360)%360},90%,65%)`;g.lineWidth=5;g.beginPath();g.arc(P.x,P.y,P.r+10,0,TAU);g.stroke()}
   if(!(P.inv>0&&Math.floor(T2*20)%2)){shadow(P.x,P.y,P.r);blook(P.x,P.y+(P.moving?Math.sin(T2*14)*2:0),P.r,hero.id,P.fx,P.fy)}
-  for(const f of FX){if(f.k==='p'){g.globalAlpha=Math.min(1,f.life*3);g.fillStyle=f.c;g.fillRect(f.x-f.s/2,f.y-f.s/2,f.s,f.s)}
+  for(const f of FX){
+   if(f.k==='p'){g.globalAlpha=Math.min(1,f.life*3);g.fillStyle=f.c;g.fillRect(f.x-f.s/2,f.y-f.s/2,f.s,f.s)}
+   else if(f.k==='puff'){const u=f.life/f.ml;g.globalAlpha=u*.85;circ(f.x,f.y,f.s*(1.9-u),'#ffffff')}
+   else if(f.k==='star'){g.globalAlpha=Math.min(1,f.life*3);g.save();g.translate(f.x,f.y);g.rotate(f.life*8);g.fillStyle=f.c;g.fillRect(-f.s/2,-1.5,f.s,3);g.fillRect(-1.5,-f.s/2,3,f.s);g.restore()}
    else if(f.k==='num'){g.globalAlpha=Math.min(1,f.life*3);g.font='16px "Titan One",sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#1d1b33';g.strokeText(f.t,f.x,f.y);g.fillStyle=f.c;g.fillText(f.t,f.x,f.y)}
    else if(f.k==='bolt'){g.globalAlpha=f.life*4;g.strokeStyle='#fff6a8';g.lineWidth=4;g.beginPath();let x=f.x+rand(-20,20),y=f.y-H;g.moveTo(x,y);for(let k=1;k<=6;k++){x=f.x+(k<6?rand(-18,18):0);y=f.y-H+H*k/6;g.lineTo(x,y)}g.stroke();circ(f.x,f.y,14,'rgba(255,246,168,.6)')}
+   else if(f.k==='beam'){g.save();g.translate(f.x,f.y);g.rotate(f.a);g.globalAlpha=Math.min(1,f.life/.3);g.fillStyle='#d9ff3f';g.fillRect(0,-f.wd/2,f.len,f.wd);g.fillStyle='#fff';g.fillRect(0,-f.wd/6,f.len,f.wd/3);g.restore()}
    g.globalAlpha=1}
   g.restore();
-  if(P.hp<P.maxHp*.3){g.fillStyle=`rgba(220,30,30,${.12+.08*Math.sin(T2*6)})`;g.fillRect(0,0,W,H)}
+  if(G.buff.freeze>0){g.fillStyle='rgba(170,225,255,.14)';g.fillRect(0,0,W,H)}
+  for(const f of FX)if(f.k==='flash'){g.globalAlpha=Math.min(1,f.life*1.4);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.globalAlpha=1}
   if(joy&&G.mode==='play'){g.globalAlpha=.5;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(joy.ox,joy.oy,48,0,TAU);g.stroke();const dx=joy.x-joy.ox,dy=joy.y-joy.oy,l=Math.hypot(dx,dy),k=l>48?48/l:1;circ(joy.ox+dx*k,joy.oy+dy*k,22,'#fff');g.globalAlpha=1}
  }else{
   const cx=T2*30,cy=T2*12;drawBG(cx,cy);
@@ -566,6 +704,7 @@ function hud(){
  setW('hpF',P.hp/P.maxHp*100);setT('hpT',`${Math.ceil(P.hp)} / ${Math.round(P.maxHp)} HP`);
  setW('xpF',G.xp/G.need*100);setT('xpT',`Level ${G.level}`);
  setT('time',fmt(G.t));setT('kills',G.kills+' KOs');setT('streakH','Streak '+G.streak);
+ setT('buffs',[['freeze','Frozen'],['frenzy','Frenzy'],['star','Super star']].filter(([k])=>G.buff[k]>0).map(([k,l])=>`${l} ${Math.ceil(G.buff[k])}s`).concat(P.revive?['Second chance ready']:[]).join('  ·  '));
  const b=E.find(e=>e.boss);if(b){$('bossWrap').classList.remove('hide');setT('bossName',b.name);setW('bossF',b.hp/b.max*100)}else $('bossWrap').classList.add('hide');
 }
 
@@ -581,7 +720,7 @@ function loop(now){
 function gameOver(){
  G.mode='over';const earned=G.right*2+Math.floor(G.t/30)+G.bossKills*5;tokens+=earned;store.set('tokens',tokens);
  const nb=G.t>best;if(nb){best=G.t;store.set('best',best)}
- $('oTitle').textContent=nb?'New best time!':'Knocked out!';
+ $('oTitle').textContent=nb?'New best time!':'Out of hearts!';
  const tot=G.right+G.wrong,acc=tot?Math.round(G.right/tot*100)+'%':'–';
  const st=[['Time survived',fmt(G.t)],['Level',G.level],['Monsters KO\'d',G.kills],['Bosses beaten',G.bossKills],['Questions right',`${G.right} of ${tot}`],['Accuracy',acc]];
  const box=$('oStats');box.innerHTML='';st.forEach(([l,v])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=v;const s=document.createElement('span');s.textContent=l;d.append(b,s);box.appendChild(d)});
@@ -599,9 +738,9 @@ function renderMenu(){
   box.appendChild(b)});
  const h=HEROES.find(x=>x.id===heroSel)||HEROES[0];$('perk').textContent=`${h.name}: ${h.perk}`;
 }
-function toMenu(){G={mode:'menu'};hide('hud');hide('over');hide('pause');hide('quiz');hide('cards');renderMenu();show('menu')}
+function toMenu(){G={mode:'menu'};hide('hud');hide('over');hide('pause');hide('quiz');hide('cards');renderMenu();show('menu');$('playB').focus({preventScroll:true})}
 function pause(){if(!G||G.mode!=='play')return;G.mode='pause';const l=$('loadout');l.innerHTML='';
- const rows=Object.keys(WEAP).filter(k=>P.w[k]).map(k=>[WEAP[k].n,'Lv '+P.w[k]]).concat([['Damage',Math.round(P.dmg*100)+'%'],['Attack speed',Math.round(100/P.cd)+'%'],['Move speed',Math.round(P.speed)],['Regen',P.regen.toFixed(1)+' HP/s']]);
+ const rows=Object.keys(WEAP).filter(k=>P.w[k]).map(k=>[WEAP[k].n,'Lv '+P.w[k]]).concat([['Damage',Math.round(P.dmg*100)+'%'],['Attack speed',Math.round(100/P.cd)+'%'],['Move speed',Math.round(P.speed)],['Regen',P.regen.toFixed(1)+' HP/s'],['Bumps hurt less',Math.round(P.armor*100)+'%'],['Extra projectiles','+'+P.extra],['Second chance',P.revive?'Ready':'No']]);
  rows.forEach(([a,b])=>{const d=document.createElement('div');const s1=document.createElement('span');s1.textContent=a;const s2=document.createElement('span');s2.textContent=b;d.append(s1,s2);l.appendChild(d)});show('pause')}
 function resume(){hide('pause');G.mode='play';last=performance.now()}
 
@@ -611,8 +750,10 @@ addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.ke
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
  if(!G)return;
  if((k==='p'||k==='Escape')){if(G.mode==='play')pause();else if(G.mode==='pause')resume()}
- if(G.mode==='quiz'&&!qDone&&'1234'.includes(k))answer(+k-1);
- if(G.mode==='cards'&&'123'.includes(k))choose(+k-1);
+ if(G.mode==='quiz'&&!qDone&&/^[1-4]$/.test(k))answer(+k-1);
+ if((G.mode==='quiz'&&!qDone)||G.mode==='cards'){const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:G.mode==='quiz'?2:1,ArrowUp:G.mode==='quiz'?-2:-1}[e.key];
+  if(step){const bs=[...$(G.mode==='quiz'?'qOpts':'cardRow').children];let i=bs.indexOf(document.activeElement);i=i<0?0:(i+step+bs.length)%bs.length;bs[i].focus({preventScroll:true})}}
+ if(G.mode==='cards'&&/^[1-3]$/.test(k))choose(+k-1);
 });
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;pause()});
