@@ -87,6 +87,21 @@ for path in files():
         if re.search(r"window\.claude|sendPrompt\(", s):
             bad(path, "uses a Claude-only feature that will not work on GitHub Pages")
 
+# 2b. words kids can read: only check text shown on screen (HTML text and quoted strings with spaces)
+UNSAFE = r"\b(blood\w*|bleed\w*|gore|gory|guts|kill(?:s|ed|ing)?|murder\w*|dead|death|die|died|dying|corpse\w*|skull\w*|skeleton\w*|zombie\w*|demon\w*|devil\w*|reaper\w*|scythe|hell|damn|stupid|idiot|shut up|guns?|rifle|pistol|grenade\w*|god mode)\b"
+for path in glob.glob("*/index.html") + ["index.html"]:
+    s = open(path, encoding="utf8", errors="replace").read()
+    s = re.sub(r"<style[\s\S]*?</style>", "", s)
+    shown = re.findall(r">([^<>{}]{3,})<", s) + re.findall(r"'([^'\n]{3,160})'", s) + re.findall(r'"([^"\n]{3,160})"', s) + re.findall(r"`([^`\n]{3,200})`", s)
+    for t in shown:
+        if not re.search(r"[A-Za-z]{2,} [A-Za-z]", t) and not re.match(r"^[A-Z][a-z]+[!.]?$", t):
+            continue
+        if re.search(r"[;{}=]|=>|\(\)", t):
+            continue
+        m = re.search(UNSAFE, t, re.I)
+        if m:
+            bad(path, f"not kid-safe wording {m.group(0)!r} in: {t.strip()[:70]!r}")
+
 # 3. image metadata
 try:
     from PIL import Image

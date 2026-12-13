@@ -22,8 +22,19 @@ Follow every rule below when adding or changing a game.
 - **No tracking, ads, accounts, chat or sign-up.** No analytics scripts, cookies,
   third-party embeds, or ways for players to message anyone.
 - **No outside links in gameplay** a child can tap by accident.
-- **Kid-appropriate content only.** Silly is fine (socks, burps, boogers); no
-  violence beyond cartoon bopping, nothing scary or mean, no real-world brands.
+- **Kid-appropriate content only (ages 5–11).** Silly is fine (socks, burps,
+  boogers); no violence beyond cartoon bopping, nothing scary or mean, no
+  real-world brands. Specifically:
+  - **No blood or gore.** Hits and defeats make a white or gold sparkle "poof",
+    never red splatter or red particles flying off a character.
+  - **No scary or dark enemies:** no skeletons, zombies, demons, devils,
+    reapers, scythes, skulls, glowing red eyes or fangs. Use slimes, bats with
+    friendly faces, robots, ghosts that look silly, dragonlings, grumpy clouds.
+  - **Gentle words:** "bop", "KO", "pop", "zap", "out of hearts"; never "kill",
+    "die", "dead", "blood" or "murder" in anything a player can read. No
+    weapons-of-war words ("bombs that blow up crowds", guns); cartoon items like
+    pencil darts, confetti poppers, water balloons or magic bolts are fine.
+  - **No religious or edgy phrases** ("god mode", swear words, even mild ones).
 - **Original characters only.** Don't use or closely imitate characters or names
   from existing games, shows or movies.
 - **Keep AI-provenance labels** that image or video tools embed in files. Strip
