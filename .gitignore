@@ -1,0 +1,9 @@
+# Never commit secrets or local-only files
+.env
+.env.*
+*.key
+*.pem
+.private-words
+node_modules/
+.DS_Store
+*.log
